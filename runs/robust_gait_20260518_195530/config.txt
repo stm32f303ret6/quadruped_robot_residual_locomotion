@@ -1,0 +1,37 @@
+RobustGaitEnv PPO Training
+========================================
+total_timesteps: 4000000
+n_envs: 12
+vec_env_backend: subproc
+n_steps: 1024
+batch_size: 4096
+learning_rate: 0.0003
+gamma: 0.995
+gae_lambda: 0.95
+n_epochs: 5
+ent_coef: 0.005
+clip_range: 0.2
+max_grad_norm: 0.5
+target_kl: 0.02
+network_size: large
+residual_scale: 0.01
+model_path: model/world_train.xml
+flat_model_path: model/world.xml
+flat_fraction: 0.33
+max_episode_steps: 1600
+ep_length_min: 400
+ep_length_max: 2000
+settle_steps: 200
+control_decimation: 10
+cmd_vx_range: (0.05, 0.18)
+randomize: True
+obs_noise: True
+motor_noise_std: 0.01
+use_curriculum: True
+curr_start_scale: 0.3
+curr_total_steps: 2000000
+run_name: robust_gait
+log_root: runs
+checkpoint_freq: 500000
+device: auto
+seed: None
