@@ -14,6 +14,13 @@ matplotlib>=3.7.0
 stable-baselines3>=2.0.0
 torch>=2.0.0
 
+# GPU-parallel training (train_warp_ppo.py): NVIDIA GPU, CUDA 12.4+ driver.
+# envs/warp_hfield_fix.py patches mujoco-warp 3.8.1 at runtime and refuses to
+# run (with a clear error) if a newer version changed the patched kernel.
+mujoco-warp>=3.8.1
+warp-lang>=1.13
+tensorboard>=2.10
+
 # Data analysis
 pandas>=2.0.0
 

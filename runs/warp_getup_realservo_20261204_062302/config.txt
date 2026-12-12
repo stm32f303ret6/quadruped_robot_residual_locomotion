@@ -1,0 +1,73 @@
+GPU PPO Training (task=getup)
+========================================
+task: getup
+total_timesteps: 80000000
+num_envs: 4096
+n_steps: 24
+n_epochs: 5
+n_minibatches: 4
+learning_rate: 0.001
+lr_schedule: adaptive
+desired_kl: 0.01
+gamma: 0.995
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.001
+vf_coef: 1.0
+max_grad_norm: 1.0
+init_log_std: 0.0
+max_std: 1.0
+obs_mode: full
+kp_range: (10.0, 40.0)
+network_size: large
+norm_obs: True
+norm_reward: True
+clip_obs: 10.0
+clip_reward: 10.0
+flat_fraction: 1.0
+rough_spawn: True
+fix_hfield_normals: True
+use_curriculum: False
+curr_start_scale: 0.3
+curr_fraction: 0.4
+run_name: warp_getup_realservo
+log_root: runs
+checkpoint_every: 20000000
+seed: 0
+device: cuda:0
+--- env ---
+num_envs: 4096
+model_path: model/world.xml
+control_decimation: 10
+episode_seconds: (4.0, 7.0)
+settle_seconds: 0.6
+servo_torque: 4.4
+servo_speed: 6.5
+servo_range: 1.5707963267948966
+servo_kp: None
+kp_range: (10.0, 40.0)
+servo_tau_range: (0.01, 0.03)
+servo_tau: None
+reach_stance: 0.05
+reach_min: 0.03
+reach_max: 0.09
+swing_range: 1.5707963267948966
+tilt_range: 1.5707963267948966
+obs_mode: full
+imu_history: 5
+start_probs: {'stand': 0.15, 'belly': 0.25, 'side': 0.3, 'random': 0.3}
+drop_height: (0.13, 0.2)
+randomize: True
+friction_range: (0.5, 1.2)
+mass_range: (0.9, 1.8)
+strength_range: (0.8, 1.0)
+motor_noise_std: 0.01
+obs_noise: True
+stand_height: None
+success_up: 0.9
+success_height_frac: 0.85
+nconmax: 128
+njmax: 640
+fix_hfield_normals: True
+seed: 0
+device: cuda:0

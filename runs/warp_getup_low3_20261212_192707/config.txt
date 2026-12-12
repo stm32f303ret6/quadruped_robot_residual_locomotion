@@ -1,0 +1,101 @@
+GPU PPO Training (task=getup)
+========================================
+task: getup
+total_timesteps: 120000000
+num_envs: 4096
+n_steps: 24
+n_epochs: 5
+n_minibatches: 4
+learning_rate: 0.001
+lr_schedule: adaptive
+desired_kl: 0.01
+gamma: 0.99
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.001
+vf_coef: 1.0
+max_grad_norm: 1.0
+init_log_std: 0.0
+max_std: 1.0
+obs_mode: full
+servo: motor
+vel_sigma2: 0.04
+yaw_weight: 0.0
+step_height: None
+episode_seconds: None
+push_vel: 0.0
+stand_height: 0.085
+reset_std: 0.5
+reward_overrides: {'posture': 2.0}
+network_size: large
+norm_obs: True
+norm_reward: True
+clip_obs: 10.0
+clip_reward: 10.0
+flat_fraction: 1.0
+rough_spawn: True
+fix_hfield_normals: True
+use_curriculum: False
+curr_start_scale: 0.3
+curr_fraction: 0.4
+run_name: warp_getup_low3
+log_root: runs
+checkpoint_every: 10000000
+seed: 0
+device: cuda:0
+--- env ---
+version: 2
+num_envs: 4096
+model_path: model/world.xml
+sim_dt: 0.002
+control_decimation: 10
+episode_seconds: (5.0, 8.0)
+settle_seconds: 0.6
+servo_model: motor
+servo_torque: 4.4
+servo_range: 1.5707963267948966
+servo_kp: 30.0
+servo_armature: 0.015
+servo_damping: 0.68
+servo_frictionloss: 0.05
+kp_scale: (0.7, 1.4)
+armature_scale: (0.6, 1.6)
+damping_scale: (0.8, 1.2)
+frictionloss_scale: (0.5, 1.5)
+strength_range: (0.8, 1.0)
+servo_speed: None
+kp_range: (10.0, 40.0)
+servo_tau_range: (0.01, 0.03)
+servo_tau: None
+legacy_kp: None
+elbow_limit_deg: 110.0
+action_mode: delta
+delta_scale: (0.08, 0.12, 0.08)
+reach_stance: 0.05
+reach_min: 0.0256
+reach_max: 0.09
+swing_range: 1.5707963267948966
+tilt_range: 1.5707963267948966
+obs_mode: full
+imu_history: 5
+start_probs: {'stand': 0.1, 'belly': 0.2, 'side': 0.2, 'back': 0.2, 'random': 0.3}
+drop_height: (0.13, 0.2)
+push_vel: 0.0
+push_interval: (1.5, 3.5)
+randomize: True
+friction_range: (0.5, 1.2)
+mass_range: (0.9, 1.5)
+motor_noise_std: 0.0
+obs_noise: True
+target_height: 0.085
+stand_height: None
+success_up: 0.9
+success_height_frac: 0.85
+clean_pose_rmse: 0.25
+clip_reward: True
+reward_overrides: {'posture': 2.0}
+nconmax: 128
+njmax: 640
+fix_hfield_normals: True
+seed: 0
+device: cuda:0

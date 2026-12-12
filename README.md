@@ -23,12 +23,15 @@ https://github.com/user-attachments/assets/65034643-6538-4e6e-bd1a-73d1b608c6ee
 ├── controllers/                  # Robust adaptive gait controller
 ├── envs/                         # Gym-compatible MuJoCo environment
 ├── model/                        # MuJoCo XML files, meshes, textures, CAD assets
-├── tests/                        # Smoke tests and policy comparison utilities
+├── docs/research/                # notes, e.g. the state of the art in quadruped RL vs this project
+├── tests/                        # Smoke tests, GPU/CPU parity checks, CPU evaluation
 ├── utils/                        # Sensor and control helper utilities
 ├── gait_controller.py            # Base diagonal trot generator
 ├── ik.py                         # Parallel-SCARA inverse kinematics
 ├── train_robust_gait_ppo.py      # PPO training entry point
 ├── play_robust_policy.py         # Policy playback and evaluation entry point
+├── train_warp_ppo.py             # GPU PPO training (MuJoCo Warp): walking and getting up
+├── play_getup_policy.py          # get-up policy evaluation, viewer and video
 ├── requirements.txt              # Python dependencies
 └── LICENSE                       # GPL-3.0 license
 ```
@@ -68,6 +71,128 @@ monitor with:
 ```bash
 tensorboard --logdir runs/
 ```
+
+## GPU-parallel training (MuJoCo Warp)
+
+`train_warp_ppo.py` trains the same residual policy with thousands of robots simulated in parallel on the GPU using [MuJoCo Warp](https://github.com/google-deepmind/mujoco_warp). Physics, gait controller, IK, observations, rewards, rollout buffer and the PPO update all stay on the GPU.
+
+| | CPU (`train_robust_gait_ppo.py`) | GPU (`train_warp_ppo.py`) |
+|---|---|---|
+| parallel robots | 12 subprocesses | 4096 worlds |
+| throughput (RTX 3060) | ~1k env steps/s | ~20-24k env steps/s |
+| 4M steps | ~69 min | ~3-4 min |
+
+```bash
+# smoke run
+python3 train_warp_ppo.py --timesteps 2000000 --num-envs 1024
+# full run (default 100M steps, 4096 envs)
+python3 train_warp_ppo.py
+tensorboard --logdir runs/
+```
+
+the trainer writes `final_model.zip` and `vec_normalize.pkl` in Stable-Baselines3 format (plus `checkpoints/`), so every CPU tool works unchanged on GPU-trained policies:
+
+```bash
+python3 play_robust_policy.py --model runs/<run>/final_model.zip \
+  --normalize runs/<run>/vec_normalize.pkl --seconds 17 --deterministic
+python3 tests/eval_policy_cpu.py --model runs/<run>/final_model.zip \
+  --normalize runs/<run>/vec_normalize.pkl   # 64 randomized episodes on CPU MuJoCo
+```
+
+results: 50M steps on GPU (38 min) vs the 4M-step CPU run (69 min). both evaluated on CPU MuJoCo with `tests/eval_policy_cpu.py`: rough terrain at full scale, mass/friction/pose randomization, motor and observation noise, 64 episodes x 15 s, commands 0.06-0.18 m/s.
+
+| policy | falls | forward-speed RMSE | speed at cmd 0.18 m/s | reward/step |
+|---|---|---|---|---|
+| baseline gait (zero residual) | 0% | 0.105 m/s | 0.077 m/s | 23.29 |
+| CPU-trained, 4M steps | 0% | 0.039 m/s | 0.143 m/s | 26.58 |
+| GPU-trained, 50M steps | 0% | **0.023 m/s** | **0.178 m/s** | **27.15** |
+
+### walking with a realistic servo model
+
+robot.xml's servos are kp = 1 N·m/rad with no torque limit, far softer than any real servo, and the walking results above were trained and evaluated on them. with the realistic servo model from the get-up task (kp 30, 4.4 N·m stall torque, rotor inertia, back-EMF damping, friction; `--servo motor`), the first policy falls in 38% of episodes, and the scripted trot stalls completely: with a 4 cm step height the swing apex is 1 cm below the hip, where stiff servos fold the 5-bar leg (soft servos never reached that target, which hid it). with 3 cm steps the trot walks on flat ground but crawls on rough terrain.
+
+```bash
+python3 train_warp_ppo.py --task walk --servo motor                     # 3 cm steps, servo randomized per episode
+python3 tests/eval_policy_cpu.py --model ... --normalize ... --servo motor
+python3 play_robust_policy.py --model ... --normalize ... --servo motor --deterministic   # or --video walk.mp4 --no-viewer
+```
+
+`runs/warp_gait_motor_final_20261205_084550` (200M steps, 2.1 h, three stages; see its `NOTES.md`). CPU MuJoCo, realistic servo, 64 episodes x 15 s, randomized, commands 0.06-0.18 m/s:
+
+| policy | terrain | falls | speed RMSE | speed at cmd 0.18 | forward distance (15 s) |
+|---|---|---|---|---|---|
+| scripted trot (3 cm steps), no policy | rough | 2% | 0.195 m/s | 0.030 m/s | 0.40 m |
+| first GPU policy (trained on kp = 1 servos) | rough | 38% | 0.123 m/s | 0.072 m/s | 0.57 m |
+| new policy | rough | 0% | 0.026 m/s | 0.166 m/s | 1.65 m |
+| new policy | flat | 0% | 0.016 m/s | 0.159 m/s | 1.67 m |
+
+two reward changes (GPU env only, off by default): `--yaw-weight 1.0` adds yaw-rate tracking, because without it every policy walked in a curve (about 1 m sideways over 15 s on flat ground), and `--vel-sigma2 0.01` narrows the speed reward from 0.2 m/s to 0.1 m/s wide, which the 0.05-0.18 m/s commands need. on the GPU, full-height rough terrain with stiff servos is somewhat harder than on CPU MuJoCo (`python3 tests/check_warp_parity.py --servo motor`: the scripted trot travels 0.17 m on GPU vs 0.28 m on CPU in 8 s; flat and low terrain match).
+
+files:
+
+- `envs/warp_gait_env.py`: batched version of `RobustGaitEnv` (same 92-D observation, rewards, termination and domain randomization; per-world mass/inertia/friction). flat (`world.xml`) and rough (`world_train.xml`) worlds run side by side in one batch.
+- `envs/warp_hfield_fix.py`: runtime fix for MuJoCo Warp heightfield contacts (see below).
+- `train_warp_ppo.py`: GPU PPO (adaptive-KL learning rate, clipped value loss, SB3-style obs/reward normalization and time-limit bootstrapping) with SB3 export.
+- `tests/check_warp_parity.py`: checks the GPU env against the CPU env (settled state, and fall rate / distance / reward of the nominal gait on flat and rough terrain).
+- `tests/eval_policy_cpu.py`: parallel CPU-MuJoCo evaluation of any policy over many randomized episodes.
+
+differences from the CPU env:
+
+- worlds that finish an episode are reset in place and run the 200-tick settle phase inside the batch; those transitions are masked out of PPO.
+- rough-terrain worlds spawn anywhere on the heightfield (`--no-rough-spawn` restores spawning at the origin). the CPU env always starts at the origin, so every episode walks the same strip of terrain.
+- float32 physics.
+
+heightfield fix: in MuJoCo Warp 3.8.1, a foot near a heightfield triangle edge can get a contact normal from the prism's side wall, so it slides into the crack. with stock MuJoCo Warp, ~70% of nominal-gait rollouts fell on terrain where CPU MuJoCo never falls (even on an all-zero heightfield). `envs/warp_hfield_fix.py` applies the correction MJX uses (normals that don't point out of the terrain are replaced by the triangle's top-face normal) by rebuilding Warp's heightfield kernel at runtime. site-packages is not modified. if a future mujoco-warp version changes that kernel, the patch raises an error instead of guessing. `python3 tests/check_warp_parity.py --no-hfield-fix` shows the unpatched behaviour.
+
+## getting up from the ground (GPU-trained)
+
+a separate policy that stands the robot up from wherever it fell. each episode drops the robot in a random pose (standing, on its belly, on its side, flat on its back, or any orientation), lets it come to rest, then gives the policy 5-8 s to roll over, push up and hold the stance.
+
+```bash
+python3 train_warp_ppo.py --task getup --timesteps 40000000   # ~45 min on an RTX 3060 (99% success in training by ~18M)
+python3 play_getup_policy.py --model runs/<run>/final_model.zip \
+  --normalize runs/<run>/vec_normalize.pkl --episodes 250     # success per start pose (CPU MuJoCo)
+python3 play_getup_policy.py --model ... --normalize ... --viewer --start back
+python3 play_getup_policy.py --model ... --normalize ... --video getup.mp4
+python3 play_getup_policy.py --model ... --normalize ... --viewer --stand-height 0.085   # get up, then lower the body to 85 mm
+python3 play_getup_policy.py --model ... --normalize ... --seconds 15 --push-vel 0.3   # longer, with shoves
+```
+
+the task (version 2, `envs/getup_common.py`; the design follows MuJoCo Playground's Go1 get-up and ETH's ANYmal recovery work, see `docs/research/quadruped_rl_sota.md`):
+
+- servo model, assumed 45 kg·cm class servo at 7.4 V. stall torque 4.4 N·m, position gain kp 30 N·m/rad, rotor inertia (armature) 0.015 kg·m², back-EMF damping 0.68 N·m·s/rad (stall torque / no-load speed), gearbox friction 0.05 N·m, ±90° range. the no-load speed (~6.5 rad/s, a 60° step in ~0.18 s) comes out of the motor model; there is no artificial slew limit. the numbers are close to the bench-identified Feetech STS3215 hobby servo (armature 0.028, damping 0.60, friction 0.052). all of them are randomized per episode.
+- mechanical stops at ±110° on the passive elbow joints of the 5-bar legs. the working range only needs ±89°, but without stops a leg rolled on the ground can fold through into the linkage's other assembly mode and end up with its foot stuck above the hip (that was the "leg held out" in the first policies).
+- 2 ms physics, 50 Hz policy.
+- action (12): per leg `[tilt, reach, swing]` *rates*. the policy moves a foot target (tilt angle, distance and angle from the hip in the leg plane) by up to about the servo's no-load speed per step, and the target goes through the same 5-bar IK as the gait controller. a = 0 holds the current pose, so holding still is the easiest thing to do.
+- observation (62): projected gravity, body angular/linear velocity, body height, joint positions/velocities, previous action, current foot targets, feet on the ground.
+- reward: upright, then height (gated on upright), posture over all 12 joints (gated on upright), feet on the ground and a stand-still bonus exp(-0.5·Σa²) (both gated on standing tall), minus torque, joint-velocity, first- and second-order action-rate and body-motion costs. the per-step total is clipped at ≥ 0, so there is no penalty to dodge by lying down or crouching.
+- randomization: body mass ×0.9-1.5, friction ×0.5-1.2, servo kp ×0.7-1.4, armature ×0.6-1.6, damping ×0.8-1.2, friction loss ×0.5-1.5, strength ×0.8-1.0, observation noise.
+- PPO: γ 0.99, entropy bonus 0.001, policy std capped at 1.0.
+- files: `envs/warp_getup_env.py` (GPU), `envs/getup_env.py` (CPU, same task step for step), `envs/getup_common.py` (config, servo model, rewards, IK mapping), `play_getup_policy.py`, `tests/check_getup_parity.py` (GPU vs CPU: body height within 1 mm over the first second).
+
+results for `runs/warp_getup_v2_stops_20261205_074133` (recommended; 80M steps, about 1.3 h of training in total: 40M without elbow stops, then 40M with them. a fresh run has the stops from the start; that exact path was not trained from scratch). CPU MuJoCo, deterministic policy, 250 episodes per row (50 per start pose), randomized robot and servo, observation noise. "clean" = standing at the end with all four feet down and joints within 0.25 rad RMS of the stance. "cmd rate" = mean change of the servo targets over the last second (chatter shows up here).
+
+| condition | stand | belly | side | back | random | all | clean | cmd rate |
+|---|---|---|---|---|---|---|---|---|
+| training conditions, 5 s | 1.00 | 1.00 | 0.98 | 0.90 | 0.96 | 0.97 | 0.93 | 0.29 rad/s |
+| 15 s | 1.00 | 1.00 | 1.00 | 0.98 | 0.98 | 0.99 | 0.99 | 0.16 rad/s |
+| 15 s, shoves up to 0.3 m/s | 1.00 | 1.00 | 1.00 | 0.98 | 0.96 | 0.99 | 0.98 | 0.22 rad/s |
+| soft, slow servo (kp 15, armature 0.03)* | 1.00 | 1.00 | 0.98 | 0.94 | 0.94 | 0.97 | 0.94 | 0.35 rad/s |
+| stiff, fast servo (kp 60, armature 0.005)* | 1.00 | 0.98 | 0.98 | 0.90 | 0.90 | 0.95 | 0.91 | 0.44 rad/s |
+| heavy robot (mass ×1.8-2.0)* | 1.00 | 0.92 | 0.96 | 0.92 | 0.94 | 0.95 | 0.91 | 0.39 rad/s |
+| *first policy (v1, `warp_getup_realservo_*`), its own servo model, 5 s* | *0.94* | *0.80* | *0.84* | *0.54* | *0.72* | *0.77* | *0.00* | *37 rad/s* |
+
+\* outside the training range. mean time to stand: 0.3 s from the belly, 1.7 s from the side, 2.6 s from the back. `getup_demo.mp4` in the run folder shows two episodes per start pose. more numbers and the training command are in the run's `NOTES.md`.
+
+**low stance:** `runs/warp_getup_low3_20261212_192707` gets up straight into a symmetric knees-out stance at about 83 mm body height instead of 109 mm (fine-tuned from the policy above, 40M more steps, 27 min). same test: 0.99 success, 0.98 clean. train other heights with `--stand-height` (0.084-0.109 m); the command and what did not work are in the run's `NOTES.md`.
+
+what made the difference over the first policies (v1, 2026-12-04): the first policy re-aimed its servos 100 times a second at absolute targets, so its commands chattered (servo targets moving at 37 rad/s while "standing") and it never ended in a clean stance. delta actions at 50 Hz make holding still the default, the stand-still and feet rewards ask for a quiet four-legged stance, and the elbow stops removed the folded leg. training is also much faster: 99% success in training after 18M steps (the first realistic-servo policy needed 80M steps to reach 80%).
+
+older runs, kept for reference (they need the version-1 task, which `play_getup_policy.py` selects automatically from the policy's 46-D observation):
+
+- `runs/warp_getup_realservo_20261204_062302`: first policy trained on stiff servos (kp 10-40 with damping, absolute targets at 100 Hz).
+- `runs/warp_getup_20261204_011918`: trained on robot.xml's kp = 1 servos. it holds itself up with large opposing servo targets that soft servos never reach, so it falls apart on stiff servos (5% success at kp 30). see its `NOTES.md`.
+- `runs/warp_getup_v2_20261205_041926` (v2 stage 1, no elbow stops) and `runs/warp_getup_v2_stage2_20261205_050225` (longer episodes and shoves; no better than stage 1).
 
 ## baseline vs RL policy comparison
 

@@ -69,9 +69,11 @@ from envs.robust_gait_env import RobustGaitEnv, quat_wxyz_to_R
 from gait_controller import GaitParameters
 
 
-def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: bool, terrain_scale: float) -> RobustGaitEnv:
-    gait = GaitParameters(body_height=0.05, step_length=0.06, step_height=0.04, cycle_time=0.8)
-    return RobustGaitEnv(
+def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: bool, terrain_scale: float,
+             servo: str = "robotxml", step_height: Optional[float] = None) -> RobustGaitEnv:
+    sh = step_height or (0.03 if servo == "motor" else 0.04)
+    gait = GaitParameters(body_height=0.05, step_length=0.06, step_height=sh, cycle_time=0.8)
+    env = RobustGaitEnv(
         model_path=model_path,
         gait_params=gait,
         residual_scale=0.01,
@@ -83,13 +85,19 @@ def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: 
         motor_noise_std=0.0,
         terrain_scale=terrain_scale,
     )
+    if servo == "motor":
+        from envs.getup_common import apply_servo_dynamics
+
+        apply_servo_dynamics(env.model)
+    return env
 
 
 def run(args: argparse.Namespace) -> int:
     model_path = "model/world.xml" if args.flat else "model/world_train.xml"
 
     fixed_cmd = (float(args.cmd_vx), 0.0, 0.0)
-    env = make_env(model_path, fixed_cmd, randomize=args.randomize, terrain_scale=args.terrain_scale)
+    env = make_env(model_path, fixed_cmd, randomize=args.randomize, terrain_scale=args.terrain_scale,
+                   servo=args.servo, step_height=args.step_height)
 
     policy = None
     vec_env = None
@@ -161,6 +169,21 @@ def run(args: argparse.Namespace) -> int:
     duration_steps = max(1, int(args.seconds / policy_dt))
     start_wall = time.time()
 
+    video = None
+    if args.video:
+        import subprocess as _sp
+
+        vw, vh, fps = 640, 480, 50
+        renderer = mujoco.Renderer(env.model, vh, vw)
+        vcam = mujoco.MjvCamera()
+        vcam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
+        vcam.trackbodyid = robot_body_id
+        vcam.distance, vcam.elevation, vcam.azimuth = 0.6, -15.0, 120.0
+        video = _sp.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                           "-s", f"{vw}x{vh}", "-r", str(fps), "-i", "-", "-pix_fmt", "yuv420p",
+                           "-vcodec", "libx264", "-crf", "23", args.video], stdin=_sp.PIPE)
+        video_every = max(1, int(round(1.0 / (fps * policy_dt))))
+
     try:
         for _ in range(duration_steps):
             if args.baseline:
@@ -197,6 +220,16 @@ def run(args: argparse.Namespace) -> int:
                 for k in gait_history:
                     gait_history[k].append(float(gp[k]))
 
+            if video is not None and (n_steps - 1) % video_every == 0:
+                renderer.update_scene(env.data, camera=vcam)
+                frame = np.ascontiguousarray(renderer.render())
+                if args.title:
+                    import cv2
+
+                    cv2.putText(frame, f"{args.title}   t={n_steps * policy_dt:4.1f}s", (12, 28),
+                                cv2.FONT_HERSHEY_SIMPLEX, 0.65, (255, 255, 255), 2, cv2.LINE_AA)
+                video.stdin.write(frame.tobytes())
+
             if viewer_ctx is not None:
                 viewer_ctx.cam.lookat[:] = env.data.xpos[robot_body_id]
                 viewer_ctx.sync()
@@ -222,6 +255,11 @@ def run(args: argparse.Namespace) -> int:
     finally:
         if viewer_ctx is not None:
             viewer_ctx.close()
+        if video is not None:
+            video.stdin.close()
+            video.wait()
+            renderer.close()
+            print(f"video written to {args.video}")
 
     elapsed = n_steps * policy_dt
     final = trajectory[-1] if trajectory else {"x": 0.0, "y": 0.0, "z": 0.0}
@@ -291,6 +329,11 @@ def main() -> int:
     p.add_argument("--no-reset", action="store_true")
     p.add_argument("--randomize", action="store_true", help="Apply domain randomization at eval time")
     p.add_argument("--terrain-scale", type=float, default=1.0)
+    p.add_argument("--video", default=None, help="write an mp4 (use with --no-viewer and MUJOCO_GL=egl)")
+    p.add_argument("--title", default="", help="caption in the video")
+    p.add_argument("--servo", choices=("robotxml", "motor"), default="robotxml",
+                   help="servo model the policy was trained with (motor: realistic 45 kg*cm servo)")
+    p.add_argument("--step-height", type=float, default=None, help="nominal trot step height (default 0.03 motor / 0.04)")
     p.add_argument("--save-trajectory", type=str, default=None)
     return run(p.parse_args())
 
