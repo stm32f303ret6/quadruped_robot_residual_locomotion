@@ -153,6 +153,7 @@ python3 train_warp_ppo.py --task getup --timesteps 40000000   # ~45 min on an RT
 python3 play_getup_policy.py --model runs/<run>/final_model.zip \
   --normalize runs/<run>/vec_normalize.pkl --episodes 250     # success per start pose (CPU MuJoCo)
 python3 play_getup_policy.py --model ... --normalize ... --viewer --start back
+python3 play_getup_policy.py --model ... --normalize ... --interactive   # no episodes; ENTER switches the stand off (legs go limp) and on
 python3 play_getup_policy.py --model ... --normalize ... --video getup.mp4
 python3 play_getup_policy.py --model ... --normalize ... --viewer --stand-height 0.085   # get up, then lower the body to 85 mm
 python3 play_getup_policy.py --model ... --normalize ... --seconds 15 --push-vel 0.3   # longer, with shoves

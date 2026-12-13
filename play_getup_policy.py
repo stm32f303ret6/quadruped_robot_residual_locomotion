@@ -8,6 +8,9 @@
     # watch in the MuJoCo viewer, starting on the side
     python3 play_getup_policy.py --model ... --normalize ... --viewer --start side
 
+    # one endless session: ENTER in the viewer window switches the servos off (the robot collapses) and on again
+    python3 play_getup_policy.py --model ... --normalize ... --interactive
+
     # record a video (one episode per start pose)
     python3 play_getup_policy.py --model ... --normalize ... --video getup.mp4
 
@@ -206,6 +209,79 @@ def run_episode(env, policy, vn, kind: str, seed: int, seconds: float, determini
             "joint_spd": float(np.mean(joint_spd[-last_s:])) if joint_spd else 0.0}
 
 
+class StandSwitch:
+    """Endless session with the stand switched on and off: on = the policy drives, off = servos unpowered."""
+
+    KEYS = (257, 335)  # GLFW codes of ENTER and keypad ENTER; the viewer has no function of its own on them
+
+    def __init__(self, env, policy, vn, deterministic: bool = True, lower=None) -> None:
+        self.env, self.policy, self.vn, self.deterministic, self.lower = env, policy, vn, deterministic, lower
+        self.presses = 0  # written by the viewer's thread, read by step()
+        self.handled = 0
+        self.on = True
+        self.obs = None
+
+    def key(self, code: int) -> None:
+        if code in self.KEYS:
+            self.presses += 1
+
+    def reset(self, kind: str, seed: int) -> None:
+        self.obs, _ = self.env.reset(seed=seed, options={"start_kind": kind, "max_steps": sys.maxsize})
+        self.on, self.handled = True, self.presses
+        if self.lower is not None:
+            self.lower.reset()
+
+    def toggle(self) -> None:
+        self.on = not self.on
+        if self.lower is not None:
+            self.lower.reset()
+        self.env.set_servo_power(self.on)
+        if self.on:
+            self.obs = self.env.sync_pose()  # the policy starts from wherever the legs ended up
+
+    def step(self) -> bool:
+        """One policy step. Returns False if the simulation blew up (call ``reset``)."""
+        if self.presses != self.handled:
+            odd = (self.presses - self.handled) % 2
+            self.handled = self.presses
+            if odd:
+                self.toggle()
+        action = np.zeros(12, dtype=np.float32)
+        if self.on and not (self.lower is not None and self.lower.update()):
+            if self.lower is not None and self.lower.handed_back:
+                self.obs = self.env._obs()
+            o = self.vn.normalize_obs(self.obs) if self.vn is not None else self.obs
+            action, _ = self.policy.predict(o, deterministic=self.deterministic)
+        self.obs, _, bad, _, _ = self.env.step(action)
+        return not bad
+
+
+def run_interactive(env, policy, vn, kind: str, seed: int, deterministic: bool, lower=None) -> None:
+    import mujoco
+    import mujoco.viewer
+
+    switch = StandSwitch(env, policy, vn, deterministic, lower)
+    switch.reset(kind, seed)
+    pdt = env.dt * env.decimation
+    print("ENTER in the viewer window: stand on/off. Close the window to quit.")
+    with mujoco.viewer.launch_passive(env.model, env.data, key_callback=switch.key) as viewer:
+        viewer.cam.distance, viewer.cam.elevation = 0.6, -20.0
+        shown, due = None, time.time()
+        while viewer.is_running():
+            if not switch.step():
+                print("simulation became unstable, restarting")
+                seed += 1
+                switch.reset(kind, seed)
+            if switch.on != shown:
+                shown = switch.on
+                print(f"stand {'ON' if shown else 'OFF'}")
+                viewer.set_texts((None, mujoco.mjtGridPos.mjGRID_TOPRIGHT,
+                                  "STAND ON" if shown else "STAND OFF", "ENTER: switch"))
+            viewer.sync()
+            due = max(due + pdt, time.time() - 0.1)  # real time; don't rush to catch up after a stall
+            time.sleep(max(0.0, due - time.time()))
+
+
 def _worker(job):
     import torch
 
@@ -304,6 +380,9 @@ def main() -> int:
                          "default: stay in the stance the policy was trained for)")
     ap.add_argument("--title", default="", help="caption at the bottom of the video")
     ap.add_argument("--viewer", action="store_true")
+    ap.add_argument("--interactive", action="store_true",
+                    help="viewer without episodes: ENTER switches the stand off (servos unpowered, legs move "
+                         "freely) and on again; starts standing unless --start")
     ap.add_argument("--video", default=None, help="write an mp4 (one episode per start pose unless --start)")
     ap.add_argument("--video-episodes", type=int, default=2, help="episodes per start pose in the video")
     ap.add_argument("--workers", type=int, default=max(1, min(mp.cpu_count() - 2, 14)))
@@ -311,6 +390,10 @@ def main() -> int:
     a = ap.parse_args()
     if not a.baseline and not a.model:
         ap.error("--model required unless --baseline")
+    if a.interactive and a.baseline:
+        ap.error("--interactive needs a policy (--model) to stand up with")
+    if a.interactive and a.video:
+        ap.error("--interactive and --video cannot be combined")
     args = dict(model=a.model, normalize=a.normalize, baseline=a.baseline, seconds=a.seconds,
                 stochastic=a.stochastic, no_randomize=a.no_randomize, no_noise=a.no_noise,
                 servo_kp=a.servo_kp, servo_tau=a.servo_tau, mass_range=a.mass_range, kp_range=a.kp_range,
@@ -320,6 +403,13 @@ def main() -> int:
                 obs_dim=None if a.baseline else policy_obs_dim(a.model))
     kinds = KINDS if a.start == "all" else (a.start,)
     label = "baseline (hold stance)" if a.baseline else a.model
+
+    if a.interactive:
+        env = make_env(args, seed=a.seed)
+        policy, vn = load_policy(a.model, a.normalize, env)
+        run_interactive(env, policy, vn, "stand" if a.start == "all" else a.start, a.seed, not a.stochastic,
+                        lower=StandLower(env, a.stand_height) if a.stand_height else None)
+        return 0
 
     if a.viewer or a.video:
         env = make_env(args, seed=a.seed)

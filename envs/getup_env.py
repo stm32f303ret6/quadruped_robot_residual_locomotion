@@ -23,6 +23,8 @@ from envs.getup_common import (
     FOOT_SENSORS,
     JOINT_SENSORS,
     JOINT_VEL_SENSORS,
+    LEG_CONTROL,
+    LEG_NAMES,
     REWARD_NAMES,
     START_KINDS,
     Z_LOW,
@@ -39,6 +41,10 @@ from envs.getup_common import (
 )
 
 FOOT_CONTACT_MARGIN = 0.008
+# Leg joints with the servos switched off (playback only). Deliberately freer than a real unpowered servo, whose
+# gearbox friction and rotor inertia let the robot sink slowly instead of dropping.
+LIMP_DAMPING, LIMP_ARMATURE = 0.002, 0.0002
+LIMP_ELBOW_DEG = 140.0  # elbow stops while limp: at the trained 110 deg the folded legs still prop the body up
 
 
 def _rpy_quat(roll: float, pitch: float, yaw: float) -> np.ndarray:
@@ -83,6 +89,13 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         self.init_damping = m.dof_damping.copy()
         self.init_frictionloss = m.dof_frictionloss.copy()
         self.act_dofs = actuated_dofs(m)
+        self.act_jnts = m.actuator_trnid[:, 0]
+        self.act_qpos = m.jnt_qposadr[self.act_jnts]
+        self.hinge_dofs = m.jnt_dofadr[m.jnt_type == mujoco.mjtJoint.mjJNT_HINGE]
+        self.elbow_jnts = np.array([j for j in range(m.njnt) if "_elbow_" in (m.joint(j).name or "")])
+        self._elbows_loose = False
+        self._powered = None  # servo and joint parameters to restore while the servos are switched off
+        self._pose_table = None
         self.kp_nominal = float(m.actuator_gainprm[0, 0])
 
         ref = stand_reference(self.cfg)
@@ -278,6 +291,78 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         m.actuator_biasprm[:, 2] = -kv
         self.kp, self.kv = kp, kv
 
+    # ------------------------------------------------------- servo power (playback)
+    @property
+    def servos_on(self) -> bool:
+        return self._powered is None
+
+    def set_servo_power(self, on: bool) -> None:
+        """Switch all servos off (leg joints move freely, the robot collapses) or back on.
+
+        Switching on only restores the servos; call ``sync_pose`` so they start from where the legs are now.
+        """
+        m = self.model
+        if on == self.servos_on:
+            return
+        if on:
+            (m.actuator_gainprm[:], m.actuator_biasprm[:], m.dof_damping[:], m.dof_armature[:],
+             m.dof_frictionloss[:], m.jnt_limited[self.act_jnts], m.jnt_range[self.act_jnts]) = self._powered
+            self._powered = None
+            return
+        self._powered = tuple(x.copy() for x in (m.actuator_gainprm, m.actuator_biasprm, m.dof_damping,
+                                                 m.dof_armature, m.dof_frictionloss,
+                                                 m.jnt_limited[self.act_jnts], m.jnt_range[self.act_jnts]))
+        m.actuator_gainprm[:] = 0.0
+        m.actuator_biasprm[:] = 0.0
+        m.dof_damping[self.hinge_dofs] = LIMP_DAMPING
+        m.dof_armature[self.act_dofs] = LIMP_ARMATURE
+        m.dof_frictionloss[self.act_dofs] = 0.0
+        # the servos' end stops, which the position commands respect on their own while powered
+        lim = self.cfg.servo_range
+        m.jnt_limited[self.act_jnts] = 1
+        m.jnt_range[self.act_jnts] = [-lim, lim]
+        self._set_elbow_stops(LIMP_ELBOW_DEG)
+
+    def _set_elbow_stops(self, deg: float) -> None:
+        if self.cfg.elbow_limit_deg is not None:
+            self.model.jnt_range[self.elbow_jnts] = [-math.radians(deg), math.radians(deg)]
+            self._elbows_loose = deg > self.cfg.elbow_limit_deg
+
+    def _tighten_elbow_stops(self) -> None:
+        """After switching back on: the trained stops return once every elbow is inside them again."""
+        q = np.abs(self.data.qpos[self.model.jnt_qposadr[self.elbow_jnts]])
+        if q.max() < math.radians(self.cfg.elbow_limit_deg):
+            self._set_elbow_stops(self.cfg.elbow_limit_deg)
+
+    def joint_ctrl(self) -> np.ndarray:
+        """(12,) servo targets that would hold the legs exactly where they are."""
+        lim = self.cfg.servo_range
+        return np.clip(self.data.qpos[self.act_qpos], -lim, lim)
+
+    def sync_pose(self) -> np.ndarray:
+        """Point the policy's foot targets at the pose closest to the current joint angles; returns the new
+        observation. Call when the policy takes over from legs it did not move itself."""
+        cfg, q = self.cfg, self.joint_ctrl()
+        if self._pose_table is None:
+            grid = np.array([(r, w) for r in np.linspace(-1.0, 1.0, 21) for w in np.linspace(-1.0, 1.0, 61)])
+            poses = np.zeros((len(grid), 12))
+            poses[:, 1::3], poses[:, 2::3] = grid[:, :1], grid[:, 1:]
+            # unreachable targets keep prev_ctrl: NaN marks them
+            ctrl = np.array([pose_to_ctrl_numpy(p, np.full(12, np.nan), cfg) for p in poses])
+            self._pose_table = (grid, ctrl)
+        grid, ctrl = self._pose_table
+        pose = np.zeros(12)
+        for li, leg in enumerate(LEG_NAMES):
+            a, b, tilt = LEG_CONTROL[leg].indices
+            err = (ctrl[:, a] - q[a]) ** 2 + (ctrl[:, b] - q[b]) ** 2
+            pose[3 * li:3 * li + 3] = q[tilt] / cfg.tilt_range, *grid[np.nanargmin(err)]
+        self.ctrl_override = None
+        self._set_pose(pose)
+        self.ctrl = self.ctrl_des.copy()
+        self.prev_action = np.zeros(12)
+        self.prev_action2 = np.zeros(12)
+        return self._obs(fresh=True)
+
     def _push_gap(self, rng) -> int:
         lo, hi = self.cfg.push_interval
         pdt = self.dt * self.decimation
@@ -315,6 +400,9 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
             z0 = rng.uniform(*cfg.drop_height)
 
         self.ctrl_override = None
+        self.set_servo_power(True)
+        if self._elbows_loose:
+            self._set_elbow_stops(cfg.elbow_limit_deg)
         self._randomize(rng)
         mujoco.mj_resetData(m, d)
         if self.key_id != -1:
@@ -353,6 +441,8 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         if cfg.push_vel > 0.0 and self.step_count >= self.next_push:
             self.data.qvel[0:2] += self.np_random.uniform(-cfg.push_vel, cfg.push_vel, 2)
             self.next_push += self._push_gap(self.np_random)
+        if self._elbows_loose and self.servos_on:
+            self._tighten_elbow_stops()
         for _ in range(self.decimation):
             self._substep(noisy=True)
         comps = self.rewards(a)
