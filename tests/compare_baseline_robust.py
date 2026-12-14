@@ -12,8 +12,8 @@ Cases:
 
 Usage:
     python3 tests/compare_baseline_robust.py \\
-        --model runs/robust_gait_20260518_195530/final_model.zip \\
-        --normalize runs/robust_gait_20260518_195530/vec_normalize.pkl \\
+        --model runs/warp_gait_motor_final_20261205_084550/final_model.zip \\
+        --normalize runs/warp_gait_motor_final_20261205_084550/vec_normalize.pkl \\
         --seconds 17 --cmd-vx 0.15
 
 Add --no-viewer to skip the windows (headless) and just generate the plot.
@@ -42,10 +42,12 @@ def _run(label: str, cmd: List[str]) -> None:
 
 def main() -> int:
     p = argparse.ArgumentParser()
-    p.add_argument("--model", default="runs/robust_gait_20260518_195530/final_model.zip")
-    p.add_argument("--normalize", default="runs/robust_gait_20260518_195530/vec_normalize.pkl")
+    p.add_argument("--model", default="runs/warp_gait_motor_final_20261205_084550/final_model.zip")
+    p.add_argument("--normalize", default="runs/warp_gait_motor_final_20261205_084550/vec_normalize.pkl")
     p.add_argument("--seconds", type=float, default=17.0)
     p.add_argument("--cmd-vx", type=float, default=0.15)
+    p.add_argument("--servo", choices=("robotxml", "motor"), default="motor",
+                   help="servo model for all three runs; must match the one the policy was trained on")
     p.add_argument("--no-viewer", action="store_true", help="Skip viewer windows (headless)")
     p.add_argument("--out-plot", default="tests/baseline_vs_robust.png")
     p.add_argument("--traj-dir", default="tests")
@@ -59,6 +61,7 @@ def main() -> int:
     base_args = [
         "--seconds", str(args.seconds),
         "--cmd-vx", str(args.cmd_vx),
+        "--servo", args.servo,
     ]
     if args.no_viewer:
         base_args.append("--no-viewer")

@@ -171,7 +171,7 @@ the task (version 2, `envs/getup_common.py`; the design follows MuJoCo Playgroun
 - PPO: γ 0.99, entropy bonus 0.001, policy std capped at 1.0.
 - files: `envs/warp_getup_env.py` (GPU), `envs/getup_env.py` (CPU, same task step for step), `envs/getup_common.py` (config, servo model, rewards, IK mapping), `play_getup_policy.py`, `tests/check_getup_parity.py` (GPU vs CPU: body height within 1 mm over the first second).
 
-results for `runs/warp_getup_v2_stops_20261205_074133` (recommended; 80M steps, about 1.3 h of training in total: 40M without elbow stops, then 40M with them. a fresh run has the stops from the start; that exact path was not trained from scratch). CPU MuJoCo, deterministic policy, 250 episodes per row (50 per start pose), randomized robot and servo, observation noise. "clean" = standing at the end with all four feet down and joints within 0.25 rad RMS of the stance. "cmd rate" = mean change of the servo targets over the last second (chatter shows up here).
+results for the normal-stance policy `warp_getup_v2_stops_20261205_074133` (no longer in `runs/`, see below; 80M steps, about 1.3 h of training in total: 40M without elbow stops, then 40M with them. a fresh run has the stops from the start; that exact path was not trained from scratch). CPU MuJoCo, deterministic policy, 250 episodes per row (50 per start pose), randomized robot and servo, observation noise. "clean" = standing at the end with all four feet down and joints within 0.25 rad RMS of the stance. "cmd rate" = mean change of the servo targets over the last second (chatter shows up here).
 
 | condition | stand | belly | side | back | random | all | clean | cmd rate |
 |---|---|---|---|---|---|---|---|---|
@@ -183,17 +183,13 @@ results for `runs/warp_getup_v2_stops_20261205_074133` (recommended; 80M steps, 
 | heavy robot (mass ×1.8-2.0)* | 1.00 | 0.92 | 0.96 | 0.92 | 0.94 | 0.95 | 0.91 | 0.39 rad/s |
 | *first policy (v1, `warp_getup_realservo_*`), its own servo model, 5 s* | *0.94* | *0.80* | *0.84* | *0.54* | *0.72* | *0.77* | *0.00* | *37 rad/s* |
 
-\* outside the training range. mean time to stand: 0.3 s from the belly, 1.7 s from the side, 2.6 s from the back. `getup_demo.mp4` in the run folder shows two episodes per start pose. more numbers and the training command are in the run's `NOTES.md`.
+\* outside the training range. mean time to stand: 0.3 s from the belly, 1.7 s from the side, 2.6 s from the back. more numbers and the training command are in the run's `NOTES.md`.
 
-**low stance:** `runs/warp_getup_low3_20261212_192707` gets up straight into a symmetric knees-out stance at about 83 mm body height instead of 109 mm (fine-tuned from the policy above, 40M more steps, 27 min). same test: 0.99 success, 0.98 clean. train other heights with `--stand-height` (0.084-0.109 m); the command and what did not work are in the run's `NOTES.md`.
+**low stance (current policy):** `runs/warp_getup_low3_20261212_192707` gets up straight into a symmetric knees-out stance at about 83 mm body height instead of 109 mm (fine-tuned from the policy above, 40M more steps, 27 min). same test: 0.99 success, 0.98 clean. train other heights with `--stand-height` (0.084-0.109 m); the command and what did not work are in the run's `NOTES.md`.
 
 what made the difference over the first policies (v1, 2026-12-04): the first policy re-aimed its servos 100 times a second at absolute targets, so its commands chattered (servo targets moving at 37 rad/s while "standing") and it never ended in a clean stance. delta actions at 50 Hz make holding still the default, the stand-still and feet rewards ask for a quiet four-legged stance, and the elbow stops removed the folded leg. training is also much faster: 99% success in training after 18M steps (the first realistic-servo policy needed 80M steps to reach 80%).
 
-older runs, kept for reference (they need the version-1 task, which `play_getup_policy.py` selects automatically from the policy's 46-D observation):
-
-- `runs/warp_getup_realservo_20261204_062302`: first policy trained on stiff servos (kp 10-40 with damping, absolute targets at 100 Hz).
-- `runs/warp_getup_20261204_011918`: trained on robot.xml's kp = 1 servos. it holds itself up with large opposing servo targets that soft servos never reach, so it falls apart on stiff servos (5% success at kp 30). see its `NOTES.md`.
-- `runs/warp_getup_v2_20261205_041926` (v2 stage 1, no elbow stops) and `runs/warp_getup_v2_stage2_20261205_050225` (longer episodes and shoves; no better than stage 1).
+`runs/` only keeps the current walking policy (`warp_gait_motor_final_20261205_084550`) and the current get-up policy (`warp_getup_low3_20261212_192707`). all earlier runs mentioned here and in the `NOTES.md` files are in the git history; to get one back: `git checkout 9476c5f -- runs/<run>`.
 
 ## baseline vs RL policy comparison
 
@@ -207,13 +203,13 @@ run the test:
 
 ```bash
 python3 tests/compare_baseline_robust.py \
-  --model runs/robust_gait_20260518_195530/final_model.zip \
-  --normalize runs/robust_gait_20260518_195530/vec_normalize.pkl \
+  --model runs/warp_gait_motor_final_20261205_084550/final_model.zip \
+  --normalize runs/warp_gait_motor_final_20261205_084550/vec_normalize.pkl \
   --seconds 17 \
-  --cmd-vx 0.3
+  --cmd-vx 0.15
 ```
 
-results
+results (from the first CPU-trained policy, `robust_gait_20260518_195530`)
 
 <img width="2250" height="750" alt="Image" src="https://github.com/user-attachments/assets/d8a7e0dc-fe86-42a4-b2d8-ea49607d34e5" />
 
