@@ -1,5 +1,5 @@
 # Core simulation dependencies
-mujoco>=3.0.0
+mujoco==3.8.1  # policies are sensitive to the physics version: 3.3.5 made the get-up policy chatter
 numpy>=1.24.0
 scipy>=1.10.0
 

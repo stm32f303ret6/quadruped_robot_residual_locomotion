@@ -260,11 +260,16 @@ def run_interactive(env, policy, vn, kind: str, seed: int, deterministic: bool, 
     import mujoco
     import mujoco.viewer
 
+    from utils.viewer_utils import wait_for_viewer_at_exit
+
     switch = StandSwitch(env, policy, vn, deterministic, lower)
+    # builds the pose lookup table now: on the first ENTER it would freeze the window in the middle of the stand-up
+    env.sync_pose()
     switch.reset(kind, seed)
     pdt = env.dt * env.decimation
     print("ENTER in the viewer window: stand on/off. Close the window to quit.")
     with mujoco.viewer.launch_passive(env.model, env.data, key_callback=switch.key) as viewer:
+        wait_for_viewer_at_exit()
         viewer.cam.distance, viewer.cam.elevation = 0.6, -20.0
         shown, due = None, time.time()
         while viewer.is_running():
@@ -427,7 +432,10 @@ def main() -> int:
         else:
             import mujoco.viewer
 
+            from utils.viewer_utils import wait_for_viewer_at_exit
+
             with mujoco.viewer.launch_passive(env.model, env.data) as viewer:
+                wait_for_viewer_at_exit()
                 viewer.cam.distance, viewer.cam.elevation = 0.6, -20.0
                 pdt = env.dt * env.decimation
 

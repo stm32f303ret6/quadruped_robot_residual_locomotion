@@ -67,6 +67,7 @@ except Exception as e:  # noqa: BLE001
 
 from envs.robust_gait_env import RobustGaitEnv, quat_wxyz_to_R
 from gait_controller import GaitParameters
+from utils.viewer_utils import wait_for_viewer_at_exit
 
 
 def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: bool, terrain_scale: float,
@@ -146,6 +147,7 @@ def run(args: argparse.Namespace) -> int:
     robot_body_id = mujoco.mj_name2id(env.model, mujoco.mjtObj.mjOBJ_BODY, "robot")
     if not args.no_viewer:
         viewer_ctx = mujoco.viewer.launch_passive(env.model, env.data)
+        wait_for_viewer_at_exit()
         viewer_ctx.cam.distance = 0.5
         viewer_ctx.cam.elevation = -10.0
         viewer_ctx.cam.azimuth = 120.0
