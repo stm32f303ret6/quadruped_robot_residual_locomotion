@@ -28,7 +28,7 @@ Keep `--servo motor`: the policy was trained on the realistic servo model.
 python3 play_getup_policy.py \
   --model runs/warp_getup_low3_20261212_192707/final_model.zip \
   --normalize runs/warp_getup_low3_20261212_192707/vec_normalize.pkl \
-  --interactive
+  --interactive --no-noise
 ```
 
 Click the viewer window, then press **ENTER** to switch the stand off (the legs go limp and the robot drops) and on again.
