@@ -6,6 +6,7 @@ servo are randomized per episode, and the terrain patch is random.
 
     python3 tests/eval_omni_cpu.py --model runs/<run>/final_model.zip --normalize runs/<run>/vec_normalize.pkl
     python3 tests/eval_omni_cpu.py --baseline          # scripted trot, no policy
+    python3 tests/eval_omni_cpu.py --baseline --world model/world_rougher.xml   # bumps twice as tall
 
 """
 
@@ -51,7 +52,7 @@ def _worker(job):
     if policy.note:
         raise SystemExit(policy.note)
     env = RobustGaitEnv(
-        model_path="model/world.xml" if a["flat"] else "model/world_train.xml",
+        model_path=a["world"] or ("model/world.xml" if a["flat"] else "model/world_train.xml"),
         gait_params=GaitParameters(body_height=0.05, step_length=0.06, cycle_time=0.8, step_height=0.03),
         residual_scale=0.01, max_episode_steps=10**9, settle_steps=200, fixed_command=(0.0, 0.0, 0.0),
         randomize=True, obs_noise=True, motor_noise_std=0.0, omni=True,
@@ -105,6 +106,7 @@ def main() -> int:
     ap.add_argument("--normalize")
     ap.add_argument("--baseline", action="store_true", help="scripted trot without a policy")
     ap.add_argument("--flat", action="store_true")
+    ap.add_argument("--world", default=None, help="world file instead of world.xml / world_train.xml")
     ap.add_argument("--episodes", type=int, default=24, help="each runs every command once, in random order")
     ap.add_argument("--hold", type=float, default=3.0, help="seconds per command")
     ap.add_argument("--push", type=float, default=0.0, help="one shove per command, up to this speed (m/s)")
@@ -113,7 +115,8 @@ def main() -> int:
     a = ap.parse_args()
     if not a.baseline and not a.model:
         ap.error("--model required unless --baseline")
-    args = dict(model=None if a.baseline else a.model, normalize=a.normalize, flat=a.flat, hold=a.hold, push=a.push)
+    args = dict(model=None if a.baseline else a.model, normalize=a.normalize, flat=a.flat, hold=a.hold, push=a.push,
+                world=a.world)
     chunks = [list(range(a.episodes))[i::a.workers] for i in range(a.workers)]
     with mp.get_context("spawn").Pool(a.workers) as pool:
         parts = pool.map(_worker, [(args, c) for c in chunks if c])
@@ -121,7 +124,8 @@ def main() -> int:
     falls = [f for p in parts for f in p[1]]
     seconds = sum(p[2] for p in parts)
 
-    print(f"\n=== {'scripted trot' if a.baseline else a.model} | {'flat' if a.flat else 'rough'} | {a.episodes} episodes"
+    ground = a.world or ("flat" if a.flat else "rough")
+    print(f"\n=== {'scripted trot' if a.baseline else a.model} | {ground} | {a.episodes} episodes"
           f" | push {a.push} m/s ===")
     print(f"{'command':15s} {'want vx':>8} {'vy':>6} {'yaw':>6}  {'got vx':>8} {'vy':>6} {'yaw':>6}  {'falls':>5}")
     table = {}

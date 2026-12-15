@@ -28,8 +28,8 @@ KEYS = {
 }
 # Keys that act once per press (see KeyboardWindow.pop_presses)
 PRESS_KEYS = {glfw.KEY_1: "1", glfw.KEY_KP_1: "1", glfw.KEY_2: "2", glfw.KEY_KP_2: "2", glfw.KEY_3: "3",
-              glfw.KEY_KP_3: "3", glfw.KEY_F: "F"}
-HELP = ("1/2/3  no stand / stand / walk\nW/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n"
+              glfw.KEY_KP_3: "3", glfw.KEY_4: "4", glfw.KEY_KP_4: "4", glfw.KEY_F: "F"}
+HELP = ("1/2/3/4  no stand / stand / walk / no RL\nW/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n"
         "+/-  walking speed\nF  flat / rough ground\nR  reset   Esc  quit\nmouse  rotate, zoom")
 
 

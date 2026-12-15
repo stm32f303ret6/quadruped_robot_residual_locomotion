@@ -24,14 +24,15 @@ Click the window, then:
 | **1** | no stand: servos off, the legs go limp |
 | **2** | stand: the stand policy gets up from wherever the robot lies and holds the stance (the start mode) |
 | **3** | walk: the walk policy follows the keys below. If the robot is down, it gets up first; if it falls while walking, it gets up and walks on |
-| **W/S**, **A/D**, **Q/E** | forward/back, sideways, turn (walk mode) |
+| **4** | kinematic, no RL: the scripted trot alone, up to 0.15 m/s. Gets up first if the robot is down, but a fall is left lying (R, 2 or 3 to go on) |
+| **W/S**, **A/D**, **Q/E** | forward/back, sideways, turn (modes 3 and 4) |
 | **+/-** | walking speed of W and S (0.03-0.20 m/s) |
-| **F** | flat or rough ground; the robot starts again at the middle, in the same mode |
+| **F** | flat or rough ground (52 mm bumps, twice those of the walk policy's training terrain: the trot without RL, mode 4, nearly stalls there, the walk policy still walks); the robot starts again at the middle, in the same mode |
 | **R**, **Esc** | reset, quit |
 
 Add `--flat` to start on flat ground. Without `--stand-model` and `--stand-normalize` there is no stand mode, and a fall while walking restarts the robot.
 The walk policy was trained in omni mode (`--omni`, realistic servo model), so it only runs with `--keyboard`. Without `--model` and `--normalize`, `--keyboard` walks with the scripted steerable trot alone.
-The stand policy was trained on flat ground only. On rough ground it measures its height above the ground under the robot, and it stands, gets up and hands over to walking there too.
+The stand policy was trained on flat ground only. On rough ground it measures its height above the ground under its feet, and it stands, gets up and hands over to walking on both bumpy grounds too.
 
 Velocity reached per command, and falls, without a window:
 
@@ -40,6 +41,8 @@ python3 tests/eval_omni_cpu.py \
   --model runs/warp_omni_ik_bounded_20261214_225706/final_model.zip \
   --normalize runs/warp_omni_ik_bounded_20261214_225706/vec_normalize.pkl
 ```
+
+This runs on the training terrain (26 mm bumps); add `--flat` or `--world model/world_rougher.xml` (the keyboard's rough ground) for the others, or replace `--model` and `--normalize` with `--baseline` for the trot without RL.
 
 ## stand
 

@@ -10,7 +10,8 @@ Usage:
 
     # Drive it yourself (W/S forward/back, A/D sideways, Q/E turn, +/- walking speed, R reset, Esc quit)
     # with a --omni policy, or the scripted steerable trot without --model. With a get-up policy, 1/2/3 switch
-    # between no stand (limp), stand and walk; F switches between flat and rough ground.
+    # between no stand (limp), stand and walk; 4 walks with the scripted trot alone (no RL); F switches between flat
+    # and rough ground (model/world_rougher.xml: the training terrain's bumps twice as tall).
     python3 play_robust_policy.py --model <run>/final_model.zip \
         --normalize <run>/vec_normalize.pkl --keyboard [--flat] [--speed 0.18] \
         [--stand-model <getup run>/final_model.zip --stand-normalize <getup run>/vec_normalize.pkl]
@@ -102,11 +103,12 @@ def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: 
 
 
 def run_keyboard(args: argparse.Namespace) -> int:
-    """Drive the robot with W/A/S/D/Q/E on the steerable trot (envs/omni_common.py); 1/2/3 switch between no stand,
-    stand (get-up policy, --stand-model) and walk, F between flat and rough ground (utils/robot_modes.py)."""
+    """Drive the robot with W/A/S/D/Q/E on the steerable trot (envs/omni_common.py); 1/2/3/4 switch between no
+    stand, stand (get-up policy, --stand-model), walk and the trot without RL, F between flat and rough ground
+    (utils/robot_modes.py)."""
     from envs.omni_common import MOVE_THRESHOLD
     from utils.keyboard_window import HELP, KeyboardWindow, command_from_keys
-    from utils.robot_modes import WORLDS, RobotModes
+    from utils.robot_modes import RobotModes
     from utils.steering import SteeredPolicy
 
     policy = SteeredPolicy(None if args.baseline else args.model, args.normalize)
@@ -118,11 +120,11 @@ def run_keyboard(args: argparse.Namespace) -> int:
         print(f"--speed {args.speed} is outside {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s for this "
               f"{'policy' if policy.policy is not None else 'trot'}; clipped")
 
-    def walk_env(flat: bool) -> RobustGaitEnv:  # the steerable trot is calibrated for the realistic servo model
-        return make_env(WORLDS[flat], (0.0, 0.0, 0.0), args.randomize, args.terrain_scale, servo="motor",
+    def walk_env(world: str) -> RobustGaitEnv:  # the steerable trot is calibrated for the realistic servo model
+        return make_env(world, (0.0, 0.0, 0.0), args.randomize, args.terrain_scale, servo="motor",
                         step_height=args.step_height, omni=True)
 
-    robot = RobotModes(walk_env, policy, args.stand_model, args.stand_normalize, flat=args.flat)
+    robot = RobotModes(walk_env, policy, args.stand_model, args.stand_normalize, ground=0 if args.flat else 1)
     print(f"Walking with: {policy.label}, speed {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s forward and back\n"
           f"Standing with: {args.stand_model or 'nothing (no --stand-model): no stand mode'}\n"
           f"{HELP}\n(click the window first)")
@@ -135,7 +137,7 @@ def run_keyboard(args: argparse.Namespace) -> int:
             held = window.held_keys()
             for key in window.pop_presses():
                 if key == "F":
-                    window.set_model(robot.toggle_terrain())
+                    window.set_model(robot.next_ground())
                     speed[:] = 0.0
                 else:
                     robot.select(int(key))
@@ -148,7 +150,7 @@ def run_keyboard(args: argparse.Namespace) -> int:
             dt = robot.step(command_from_keys(held, window.speed))
             pos, yaw, vel = robot.body()
             speed += dt / 0.5 * (vel - speed)
-            ground = "flat" if robot.flat else "rough"
+            ground = robot.ground_name
             if (robot.label, ground, robot.note) != shown:
                 shown = (robot.label, ground, robot.note)
                 print(f"mode {robot.label}, {ground} ground" + (f": {robot.note}" if robot.note else ""))
@@ -412,7 +414,7 @@ def main() -> int:
     p.add_argument("--baseline", action="store_true")
     p.add_argument("--seconds", type=float, default=17.0)
     p.add_argument("--deterministic", action="store_true")
-    p.add_argument("--flat", action="store_true", help="Use world.xml instead of world_train.xml")
+    p.add_argument("--flat", action="store_true", help="Use world.xml instead of world_train.xml (with --keyboard: instead of world_rougher.xml)")
     p.add_argument("--cmd-vx", type=float, default=0.12)
     p.add_argument("--no-viewer", action="store_true", help="Headless run; required with MUJOCO_GL=egl")
     p.add_argument("--no-maximize", action="store_true", help="Don't auto-maximize the viewer window")

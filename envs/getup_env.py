@@ -163,16 +163,21 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
                                    np.array([0.0, 0.0, -1.0]))
         return 1.0 - dist if dist >= 0.0 else 0.0
 
+    def _ground_under_feet(self) -> np.ndarray:
+        s = self.data.sensordata
+        return np.array([self.ground_z(s[a], s[a + 1]) for a in self.a_foot])
+
     def height(self) -> float:
-        """Body height above the ground."""
-        x, y, z = self.data.sensordata[self.a_pos:self.a_pos + 3]
-        return float(z - self.ground_z(x, y))
+        """Body height above the ground. On a heightfield: above the mean ground height under the four feet, not
+        under the body, which can stand over a bump with its feet in the dips around it (on 52 mm bumps it then
+        measured 60 mm, standing as it does at 85 mm on the flat)."""
+        z = float(self.data.sensordata[self.a_pos + 2])
+        return z - float(self._ground_under_feet().mean()) if self.hfield_geom >= 0 else z
 
     def feet_down(self) -> np.ndarray:
-        s = self.data.sensordata
-        z = s[self.a_foot_z]
+        z = self.data.sensordata[self.a_foot_z]
         if self.hfield_geom >= 0:
-            z = z - np.array([self.ground_z(s[a], s[a + 1]) for a in self.a_foot])
+            z = z - self._ground_under_feet()
         return (z < self.foot_contact_z).astype(np.float64)
 
     def pose_rmse(self) -> float:

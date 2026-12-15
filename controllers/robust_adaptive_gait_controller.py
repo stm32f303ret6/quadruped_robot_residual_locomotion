@@ -130,6 +130,10 @@ class RobustAdaptiveGaitController:
         self.swing_pair = DIAGONAL_PAIRS["pair_a"]
         self.stance_pair = DIAGONAL_PAIRS["pair_b"]
 
+    def return_to_base(self) -> None:
+        """Slew the gait parameters back to the nominal gait (e.g. when a policy that changed them stops)."""
+        self._target = self._snapshot_params(self.base_params)
+
     def set_param_targets(self, param_deltas: Optional[Dict[str, float]]) -> None:
         """Add deltas to the *target* parameters (clipped to range).
 
