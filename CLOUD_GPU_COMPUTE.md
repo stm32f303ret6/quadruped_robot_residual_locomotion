@@ -54,7 +54,7 @@ OUT="$PWD/runs/$VM"
 mkdir -p "$OUT"
 tar -czf "$OUT/source.tgz" \
   train_warp_ppo.py ik.py utils/{__init__,control_utils}.py \
-  envs/{__init__,getup_common,warp_gait_env,warp_getup_env,warp_hfield_fix}.py \
+  envs/{__init__,getup_common,omni_common,warp_gait_env,warp_getup_env,warp_hfield_fix}.py \
   model/{robot,world,world_train}.xml model/assets/*.stl model/assets/hfield.png &&
   (cd "$OUT" && sha256sum source.tgz > source.sha256 && tar -tzf source.tgz)
 ```
@@ -136,6 +136,8 @@ PY
 cd ~/quad
 args=(--task walk --servo motor --timesteps 2000000 --num-envs 1024 --checkpoint-every 500000)
 # args=(--task walk --servo motor --timesteps 100000000 --num-envs 4096 --checkpoint-every 5000000)
+# Steerable walking (README, "driving it"), from scratch
+# args=(--task walk --servo motor --omni --push-vel 0.2 --timesteps 300000000 --num-envs 8192 --checkpoint-every 20000000)
 # args=(--task getup --obs-mode full --timesteps 40000000 --num-envs 4096 --checkpoint-every 5000000)
 
 printf '%s\n' "${args[@]}" > train.args
@@ -165,7 +167,7 @@ then
 fi
 ```
 
-`--timesteps` is the cumulative target. [Resume](train_warp_ppo.py) restores weights, optimizer, normalization, step count and learning rate. It creates a new timestamped run and resets simulated worlds. Reuse the same arguments because the saved configuration is not applied automatically. Load only trusted checkpoints.
+`--timesteps` is the cumulative target. [Resume](train_warp_ppo.py) restores weights, optimizer, normalization, step count and learning rate. It creates a new timestamped run and resets simulated worlds. Reuse the same arguments because the saved configuration is not applied automatically. Drop `--reset-std` if it is in `train.args`, or the policy's exploration noise is reset again. Load only trusted checkpoints.
 
 ## 6. Download, verify and clean up
 

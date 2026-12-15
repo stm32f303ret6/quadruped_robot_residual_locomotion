@@ -22,6 +22,15 @@ Keep `--servo motor`: the policy was trained on the realistic servo model.
 - `--cmd-vx 0.18`: speed in m/s (default 0.12)
 - `--seconds 60`: longer run (default 17)
 
+### drive it with the keyboard
+
+```bash
+python3 play_robust_policy.py --keyboard
+```
+
+Click the window, then hold **W/S** (forward/back), **A/D** (sideways), **Q/E** (turn). **R** resets, **Esc** quits. Add `--flat` for a flat floor.
+This drives the scripted steerable trot (low knees-out stance, see the main README) without a policy; the walk policy above cannot drive it. A policy trained with `--omni` goes in with `--model` and `--normalize`.
+
 ## stand
 
 ```bash

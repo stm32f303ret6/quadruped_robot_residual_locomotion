@@ -30,6 +30,12 @@ Robustness
 - Initial pose randomization.
 - Curriculum hook: ``set_terrain_scale`` actually rescales the heightfield.
 
+Omni mode (``omni=True``, see envs/omni_common.py)
+- The scripted trot follows (vx, vy, yaw_rate) in any direction and stands still
+  at zero command; ``set_command`` changes the command while running. The
+  observation is heading-free. The reward here stays the original one: the GPU
+  env has the training reward.
+
 Termination
 - |roll| > 30° or |pitch| > 30°.
 - body_z below a fraction of the initial height for too many consecutive steps.
@@ -48,6 +54,8 @@ try:
 except Exception:  # noqa: BLE001
     import gym  # type: ignore
 
+from envs import omni_common
+from envs.omni_common import remove_yaw, slew_command
 from gait_controller import LEG_NAMES, GaitParameters
 from controllers.robust_adaptive_gait_controller import RobustAdaptiveGaitController
 from ik import solve_leg_ik_3dof
@@ -136,6 +144,7 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         alt_model_prob: float = 0.0,
         ep_length_range: Optional[Tuple[int, int]] = None,
         seed: Optional[int] = None,
+        omni: bool = False,
     ) -> None:
         super().__init__()
 
@@ -150,10 +159,22 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         self.model = mujoco.MjModel.from_xml_path(model_path)
         self.data = mujoco.MjData(self.model)
 
+        self.leg_geometry = omni_common.LegGeometry(self.model) if omni else None
+        param_ranges = None
+        if omni:  # its own nominal gait in real foot positions (envs/omni_common.py)
+            base = gait_params or GaitParameters()
+            gait_params = GaitParameters(body_height=omni_common.STANCE_DEPTH, step_length=omni_common.REF_STEP_LENGTH,
+                                         step_height=omni_common.STEP_HEIGHT, cycle_time=base.cycle_time,
+                                         swing_shape=base.swing_shape)
+            param_ranges = {k: (*v, getattr(gait_params, k)) for k, v in omni_common.PARAM_RANGES.items()}
         self.controller = RobustAdaptiveGaitController(
             base_params=gait_params,
             residual_scale=residual_scale,
+            param_ranges=param_ranges,
+            omni_foot_xy=self.leg_geometry.neutral_xy() if omni else None,
         )
+        self.omni = bool(omni)
+        self.command_target: np.ndarray = np.zeros(3)
         self.sensor_reader = SensorReader(self.model, self.data)
 
         self.residual_scale = float(residual_scale)
@@ -271,6 +292,14 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
 
         contact = self._read_foot_contact_forces()
         contact_arr = np.array([contact[leg] for leg in LEG_NAMES], dtype=float)
+
+        if self.omni:  # heading-free, same 92-D layout (identical to the above at yaw = 0)
+            quat, yaw = remove_yaw(quat)
+            c, s = math.cos(yaw), math.sin(yaw)
+            fv = np.asarray(foot_vel_w, dtype=float).reshape(4, 3)
+            foot_vel_w = np.stack(
+                [c * fv[:, 0] + s * fv[:, 1], c * fv[:, 1] - s * fv[:, 0], fv[:, 2]], axis=1
+            ).reshape(-1)
 
         # Normalized current gait params
         cur = self.controller.get_current_parameters()
@@ -474,7 +503,27 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         truncated = bool(self.step_count >= self.max_episode_steps)
         return terminated, truncated
 
+    def _apply_foot_targets(self, targets: Dict[str, np.ndarray]) -> None:
+        """Foot targets -> servo targets. Unreachable legs keep their previous targets."""
+        if self.leg_geometry is not None:
+            q, ok = self.leg_geometry.solve(np.stack([targets[leg] for leg in LEG_NAMES]))
+            for i in np.flatnonzero(ok):
+                self.data.ctrl[self.leg_geometry.ctrl_index[i]] = q[i]
+            return
+        for leg in LEG_NAMES:
+            t = targets[leg].copy()
+            t[0] *= FORWARD_SIGN
+            ik = solve_leg_ik_3dof(t, **IK_PARAMS)
+            if ik is not None:
+                apply_leg_angles(self.data, leg, ik)
+
     # ------------------------------ API ------------------------------------
+    def set_command(self, vx: float, vy: float, yaw_rate: float) -> None:
+        """Omni mode: new target command; the robot's command slews to it (COMMAND_SLEW)."""
+        if not self.omni:
+            raise RuntimeError("set_command needs omni=True: the original trot only steps forward")
+        self.command_target = np.array([vx, vy, yaw_rate], dtype=float)
+
     def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None):
         super().reset(seed=seed)
 
@@ -509,6 +558,11 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
             cmd_yaw = float(self.np_random.uniform(*self.cmd_yaw_rate_range))
             self.command = np.asarray([cmd_vx, cmd_vy, cmd_yaw], dtype=np.float32)
 
+        if self.omni:  # start from standing and slew to the sampled command
+            self.command_target = self.command.astype(float)
+            self.command = np.zeros(3, dtype=np.float32)
+            self.controller.command = np.zeros(3)
+
         # Optional episode-length randomization to keep the policy honest at
         # arbitrary horizons (without it, behavior may degrade right around the
         # canonical training length).
@@ -528,13 +582,7 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         # Settle: run nominal gait so the robot lands on its feet before policy starts.
         zero_residuals = {leg: np.zeros(3) for leg in LEG_NAMES}
         for _ in range(self.settle_steps):
-            targets = self.controller.update_with_residuals(self.model.opt.timestep, zero_residuals)
-            for leg in LEG_NAMES:
-                t = targets[leg].copy()
-                t[0] *= FORWARD_SIGN
-                ik = solve_leg_ik_3dof(t, **IK_PARAMS)
-                if ik is not None:
-                    apply_leg_angles(self.data, leg, ik)
+            self._apply_foot_targets(self.controller.update_with_residuals(self.model.opt.timestep, zero_residuals))
             mujoco.mj_step(self.model, self.data)
 
         body_pos = self.sensor_reader.read_sensor("body_pos")
@@ -557,13 +605,7 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         body_pos = None
         quat = None
         for sub in range(self.control_decimation):
-            targets = self.controller.update_with_residuals(self.model.opt.timestep, residuals)
-            for leg in LEG_NAMES:
-                t = targets[leg].copy()
-                t[0] *= FORWARD_SIGN
-                ik = solve_leg_ik_3dof(t, **IK_PARAMS)
-                if ik is not None:
-                    apply_leg_angles(self.data, leg, ik)
+            self._apply_foot_targets(self.controller.update_with_residuals(self.model.opt.timestep, residuals))
             if self.randomize and self.motor_noise_std > 0.0:
                 noise = self.np_random.normal(0.0, self.motor_noise_std, size=self.data.ctrl.shape).astype(np.float64)
                 self.data.ctrl[:] = self.data.ctrl + noise
@@ -596,6 +638,10 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
         self.step_count += 1
         self.previous_action[:] = action_f
         truncated = bool(self.step_count >= self.max_episode_steps)
+        if self.omni:  # the observation shows the command the next step will use
+            dt = self.model.opt.timestep * self.control_decimation
+            self.controller.command = slew_command(self.controller.command, self.command_target, dt)
+            self.command = self.controller.command.astype(np.float32)
 
         obs = self._get_observation()
         info = {

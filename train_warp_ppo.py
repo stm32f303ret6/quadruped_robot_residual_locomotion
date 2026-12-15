@@ -65,13 +65,20 @@ class TrainConfig:
     max_grad_norm: float = 1.0
     init_log_std: float = 0.0
     max_std: Optional[float] = None  # cap on the policy std (actions are clipped to [-1, 1])
+    # Penalty on action means outside [-1, 1]. Clipped actions give no gradient there, so without it the means drift
+    # out and sit at the limits, where the action costs no longer act. 0: off.
+    bound_coef: float = 0.0
     obs_mode: str = "full"           # getup only: "full" (sim state) or "imu" (IMU + action history)
     servo: str = "motor"                     # walk only: "motor" (realistic servo) | "robotxml" (kp=1)
     vel_sigma2: float = 0.04                 # walk only: forward-speed tracking kernel width
     yaw_weight: float = 0.0                  # walk only: yaw-rate tracking weight (see WarpGaitEnvConfig)
     step_height: Optional[float] = None      # walk only: nominal trot step height (None: 0.03 motor / 0.04 robotxml)
     episode_seconds: Optional[tuple] = None  # getup only: episode length range (s)
-    push_vel: float = 0.0                    # getup only: random shove strength (m/s)
+    push_vel: float = 0.0                    # random shove strength (m/s)
+    omni: bool = False                       # walk only: steerable trot, commands (vx, vy, yaw rate)
+    cmd_vx: Optional[tuple] = None           # walk only: command ranges (m/s, m/s, rad/s); None: env default,
+    cmd_vy: Optional[tuple] = None           # or OMNI_COMMANDS with omni
+    cmd_yaw: Optional[tuple] = None
     stand_height: Optional[float] = None     # getup only: get up into a low stance at this body height (m)
     reset_std: Optional[float] = None        # with --resume: policy std to restart from
     reward_overrides: Optional[dict] = None  # getup only: reward weight overrides, e.g. {"action_rate": 0.1}
@@ -97,6 +104,9 @@ class TrainConfig:
     seed: int = 0
     device: str = "cuda:0"
 
+
+# (vx, vy, yaw rate) command ranges of --omni
+OMNI_COMMANDS = ((-0.15, 0.20), (-0.10, 0.10), (-0.60, 0.60))
 
 NET_ARCH = {"small": [128, 64], "medium": [256, 128, 64], "large": [512, 256, 128]}
 
@@ -231,16 +241,24 @@ def parse_args() -> TrainConfig:
     ap.add_argument("--servo", choices=("motor", "robotxml"), default="motor",
                     help="walk: servo model (motor = realistic 45 kg*cm servo; robotxml = kp 1, as the first runs)")
     ap.add_argument("--step-height", type=float, default=None, help="walk: nominal trot step height (m)")
-    ap.add_argument("--vel-sigma2", type=float, default=0.04,
-                    help="walk: speed tracking reward exp(-err^2/s); 0.04 original, 0.01 sharper")
-    ap.add_argument("--yaw-weight", type=float, default=0.0,
-                    help="walk: yaw-rate tracking weight (keeps the robot walking straight; 0 = original reward)")
+    ap.add_argument("--vel-sigma2", type=float, default=None,
+                    help="walk: speed tracking reward exp(-err^2/s); 0.04 original, 0.01 sharper (default with --omni)")
+    ap.add_argument("--yaw-weight", type=float, default=None,
+                    help="walk: yaw-rate tracking weight (keeps the robot walking straight; 0 = original reward; "
+                         "default 1 with --omni)")
+    ap.add_argument("--omni", action="store_true",
+                    help="walk: steerable trot (forward/back, sideways, turning, standing) in the knees-out stance")
+    for name, i in (("vx", 0), ("vy", 1), ("yaw", 2)):
+        ap.add_argument(f"--cmd-{name}", type=float, nargs=2, default=None, metavar=("MIN", "MAX"),
+                        help=f"walk: command range (--omni default {OMNI_COMMANDS[i]})")
     ap.add_argument("--episode-seconds", type=float, nargs=2, default=None, help="getup: episode length range (s)")
-    ap.add_argument("--push-vel", type=float, default=0.0, help="getup: random shoves up to this body speed (m/s)")
+    ap.add_argument("--push-vel", type=float, default=0.0, help="random shoves up to this body speed (m/s)")
     ap.add_argument("--stand-height", type=float, default=None,
                     help="getup: get up into a low knees-out stance at this body height in m (0.084-0.109; "
                          "default: the normal, almost straight-legged stance)")
     ap.add_argument("--max-std", type=float, default=None, help="cap on policy std (<=0: no cap)")
+    ap.add_argument("--bound-coef", type=float, default=None,
+                    help="penalty on action means outside [-1, 1] (default 1 with --omni, else 0)")
     ap.add_argument("--timesteps", type=int, default=cfg.total_timesteps)
     ap.add_argument("--num-envs", type=int, default=cfg.num_envs)
     ap.add_argument("--n-steps", type=int, default=cfg.n_steps)
@@ -259,8 +277,15 @@ def parse_args() -> TrainConfig:
     cfg.obs_mode = a.obs_mode
     cfg.servo = a.servo
     cfg.step_height = a.step_height
-    cfg.yaw_weight = a.yaw_weight
-    cfg.vel_sigma2 = a.vel_sigma2
+    if a.omni and a.task != "walk":
+        ap.error("--omni is for --task walk")
+    cfg.omni = a.omni
+    cfg.bound_coef = a.bound_coef if a.bound_coef is not None else (1.0 if a.omni else 0.0)
+    cfg.yaw_weight = a.yaw_weight if a.yaw_weight is not None else (1.0 if a.omni else 0.0)
+    cfg.vel_sigma2 = a.vel_sigma2 if a.vel_sigma2 is not None else (0.01 if a.omni else 0.04)
+    cfg.cmd_vx, cfg.cmd_vy, cfg.cmd_yaw = (
+        tuple(r) if r else (OMNI_COMMANDS[i] if a.omni else None) for i, r in enumerate((a.cmd_vx, a.cmd_vy, a.cmd_yaw))
+    )
     cfg.episode_seconds = tuple(a.episode_seconds) if a.episode_seconds else None
     cfg.push_vel = a.push_vel
     cfg.stand_height = a.stand_height
@@ -332,14 +357,22 @@ def main() -> int:
             seed=cfg.seed,
             device=cfg.device,
         )
-        if not cfg.rough_spawn:
-            env_cfg.rough_spawn_xy = None
         env_cfg.servo_model = cfg.servo
         env_cfg.yaw_tracking_weight = cfg.yaw_weight
         env_cfg.velocity_sigma2 = cfg.vel_sigma2
+        env_cfg.push_vel = cfg.push_vel
+        env_cfg.cmd_vx_range = cfg.cmd_vx or env_cfg.cmd_vx_range
+        env_cfg.cmd_vy_range = cfg.cmd_vy or env_cfg.cmd_vy_range
+        env_cfg.cmd_yaw_rate_range = cfg.cmd_yaw or env_cfg.cmd_yaw_rate_range
+        if cfg.omni:
+            env_cfg.omni = True
+            env_cfg.yaw_tracking_sigma2_wide = 0.1
+            env_cfg.rough_spawn_xy = (-4.5, 4.5, -6.5, 6.5)  # robots walk in every direction
         env_cfg.step_height = cfg.step_height or (0.03 if cfg.servo == "motor" else 0.04)
         if cfg.servo == "motor":
             env_cfg.motor_noise_std = 0.0  # per-substep target noise is a 0.3 N*m torque buzz on a kp-30 servo
+        if not cfg.rough_spawn:
+            env_cfg.rough_spawn_xy = None
         env_cls = WarpGaitEnv
 
     with open(log_dir / "config.txt", "w") as f:
@@ -381,6 +414,9 @@ def main() -> int:
         global_step = int(ck["global_step"])
         lr = float(ck.get("lr", lr))
         print(f"Resumed from {resume} at step {global_step:,}")
+        if bool(ck.get("cfg", {}).get("omni", False)) != cfg.omni:
+            raise SystemExit("--omni and the original trot use different foot geometry: a checkpoint of one cannot "
+                             "continue as the other")
         if cfg.reset_std:
             with torch.no_grad():
                 ac.log_std.fill_(math.log(cfg.reset_std))
@@ -538,6 +574,9 @@ def main() -> int:
                 v_clip = b_val[idx] + (v - b_val[idx]).clamp(-cfg.clip_range, cfg.clip_range)
                 vl = torch.max((v - b_ret[idx]) ** 2, (v_clip - b_ret[idx]) ** 2).mean()
                 loss = pg + cfg.vf_coef * vl - cfg.ent_coef * entropy
+                if cfg.bound_coef > 0.0:
+                    excess = (mean.abs() - 1.0).clamp_min(0.0)
+                    loss = loss + cfg.bound_coef * (excess * excess).sum(-1).mean()
                 opt.zero_grad(set_to_none=True)
                 loss.backward()
                 nn.utils.clip_grad_norm_(ac.parameters(), cfg.max_grad_norm)

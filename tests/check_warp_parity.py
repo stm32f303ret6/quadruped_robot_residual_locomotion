@@ -11,6 +11,7 @@
 
     PYTHONPATH=. python3 tests/check_warp_parity.py
     PYTHONPATH=. python3 tests/check_warp_parity.py --no-hfield-fix   # show the upstream bug
+    PYTHONPATH=. python3 tests/check_warp_parity.py --omni            # steerable trot (envs/omni_common.py)
 """
 
 from __future__ import annotations
@@ -101,6 +102,57 @@ def gpu_stats(model_path: str, flat: bool, scale: float, n: int, steps: int, fix
     return fell.float().mean().item(), (x_end - x0).mean().item(), (total / length.clamp_min(1)).mean().item()
 
 
+OMNI_CMDS = ((0.0, 0.0, 0.0), (0.15, 0.0, 0.0), (-0.10, 0.0, 0.0), (0.0, 0.08, 0.0), (0.0, 0.0, 0.5), (0.12, -0.05, 0.3))
+
+
+def omni_parity(episodes: int, worlds: int, fix: bool) -> bool:
+    """Scripted steerable trot: mean body velocity over 4 s (after 1 s) per command, CPU vs GPU, realistic servo."""
+    from envs.getup_common import apply_servo_dynamics
+    from envs.robust_gait_env import quat_wxyz_to_R
+
+    gait = dict(GAIT, step_height=0.03)  # omni mode replaces height, step and stance with its own
+    ok = True
+    for name, path, flat in (("flat", "model/world.xml", True), ("rough", "model/world_train.xml", False)):
+        c = RobustGaitEnv(model_path=path, gait_params=GaitParameters(**gait), max_episode_steps=10**6,
+                          fixed_command=(0.0, 0.0, 0.0), randomize=True, friction_range=(1.0, 1.0),
+                          mass_range=(1.0, 1.0), obs_noise=False, motor_noise_std=0.0, omni=True)
+        apply_servo_dynamics(c.model)
+        g = WarpGaitEnv(WarpGaitEnvConfig(
+            num_envs=worlds, flat_fraction=1.0 if flat else 0.0, max_episode_steps=10**6, ep_length_range=None,
+            fixed_command=(0.0, 0.0, 0.0), friction_range=(1.0, 1.0), mass_range=(1.0, 1.0), obs_noise=False,
+            motor_noise_std=0.0, rough_spawn_xy=None, terrain_scale=1.0, fix_hfield_normals=fix, seed=1,
+            servo_model="motor", step_height=0.03, omni=True, kp_scale=(1.0, 1.0), armature_scale=(1.0, 1.0),
+            damping_scale=(1.0, 1.0), frictionloss_scale=(1.0, 1.0), strength_range=(1.0, 1.0)))
+        zero = torch.zeros(worlds, 16, device=g.device)
+        for cmd in OMNI_CMDS:
+            c.fixed_command = g.cfg.fixed_command = cmd
+            cv, cfell = [], 0
+            for ep in range(episodes):
+                c.reset(seed=ep)
+                for t in range(500):
+                    _, _, term, _, _ = c.step(np.zeros(16, dtype=np.float32))
+                    if term:
+                        cfell += 1
+                        break
+                    if t >= 100:
+                        Rinv = quat_wxyz_to_R(c.sensor_reader.get_body_quaternion()).inv()
+                        cv.append(np.r_[Rinv.apply(c.sensor_reader.read_sensor("body_linvel"))[:2],
+                                        Rinv.apply(c.sensor_reader.read_sensor("body_angvel"))[2]])
+            obs = g.reset()
+            gv, fell = torch.zeros(3, device=g.device), torch.zeros(worlds, dtype=torch.bool, device=g.device)
+            for t in range(500):
+                obs, _, term, _, _ = g.step(zero)
+                fell |= term
+                if t >= 100:
+                    gv += obs[:, [5, 6, 10]].mean(dim=0) / 400
+            a, b = np.mean(cv, axis=0), gv.cpu().numpy()
+            good = bool(np.all(np.abs(a - b) <= (0.03, 0.03, 0.12)) and abs(cfell / episodes - fell.float().mean().item()) <= 0.1)
+            ok &= good
+            print(f"  {name:5s} cmd {cmd!s:20s} cpu {a[0]:+.3f} {a[1]:+.3f} {a[2]:+.2f} | gpu {b[0]:+.3f} {b[1]:+.3f} {b[2]:+.2f}"
+                  f" | falls cpu={cfell / episodes:.2f} gpu={fell.float().mean().item():.2f}  {'ok' if good else 'MISMATCH'}")
+    return ok
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seconds", type=float, default=5.0)
@@ -109,7 +161,12 @@ def main() -> int:
     ap.add_argument("--no-hfield-fix", action="store_true", help="run stock MuJoCo Warp heightfield collisions")
     ap.add_argument("--servo", choices=("robotxml", "motor"), default="robotxml",
                     help="motor: realistic servo model on both sides (nominal trot step height 0.03)")
+    ap.add_argument("--omni", action="store_true", help="check the steerable trot instead (realistic servo)")
     args = ap.parse_args()
+    if args.omni:
+        good = omni_parity(args.cpu_episodes // 2, args.gpu_worlds, not args.no_hfield_fix)
+        print("PARITY OK" if good else "PARITY CHECK FAILED")
+        return 0 if good else 1
     global SERVO
     SERVO = args.servo
     if SERVO == "motor":

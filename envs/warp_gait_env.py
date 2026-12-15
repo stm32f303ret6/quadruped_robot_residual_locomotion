@@ -41,6 +41,8 @@ import torch
 import warp as wp
 import mujoco_warp as mjw
 
+from envs import omni_common as omni
+
 LEG_NAMES: Tuple[str, ...] = ("FL", "FR", "RL", "RR")
 PARAM_NAMES: Tuple[str, ...] = ("step_height", "step_length", "cycle_time", "body_height")
 
@@ -73,6 +75,9 @@ REWARD_WEIGHTS: Dict[str, float] = {
     "action_rate_cost": 0.05,
     "joint_vel_cost": 0.0001,
     "survival_bonus": 0.5,
+    "stand_still": 0.02,  # omni mode only: ||action||^2 while the command is zero
+    "vertical_velocity": 5.0,  # omni mode only: vz^2 (m/s); without it the policy bobs 2 cm per step
+    "stance_depth": 300.0,  # omni mode only: (commanded leg depth, mean of the 4 legs - nominal)^2 (m)
     "fall_penalty": 50.0,
 }
 REWARD_NAMES: Tuple[str, ...] = tuple(REWARD_WEIGHTS.keys())
@@ -145,6 +150,22 @@ class WarpGaitEnvConfig:
     damping_scale: Tuple[float, float] = (0.8, 1.2)
     frictionloss_scale: Tuple[float, float] = (0.5, 1.5)
     strength_range: Tuple[float, float] = (0.8, 1.0)
+
+    # Omnidirectional mode (envs/omni_common.py): the scripted trot follows (vx, vy, yaw rate) and stands still at
+    # zero command, observations are heading-free, and the command changes every ``cmd_resample_s`` seconds.
+    # The ranges are cmd_vx_range / cmd_vy_range / cmd_yaw_rate_range; each new command is one of cmd_mix:
+    # (stand, only x, only y, only turn, all three).
+    omni: bool = False
+    cmd_resample_s: Tuple[float, float] = (2.0, 6.0)
+    cmd_mix: Tuple[float, float, float, float, float] = (0.12, 0.28, 0.18, 0.16, 0.26)
+    # Second, wider yaw kernel, averaged with the narrow one. Turning starts 0.1-0.3 rad/s off the command, where
+    # exp(-err^2 / 0.01) is flat. 0: narrow kernel only.
+    yaw_tracking_sigma2_wide: float = 0.0
+    # Random shoves: horizontal body velocity change up to push_vel (m/s) every push_interval_s seconds. 0: off.
+    push_vel: float = 0.0
+    push_interval_s: Tuple[float, float] = (4.0, 8.0)
+    # |x|, |y| limits (m) on the heightfield (half size 7.1 x 9.3); robots that reach them are truncated (omni only).
+    rough_bounds: Tuple[float, float] = (6.6, 8.8)
 
     # Apply envs/warp_hfield_fix.py (side-wall normal correction for heightfield
     # contacts). Without it, feet sink into heightfield cracks in MuJoCo Warp 3.8.1.
@@ -380,13 +401,16 @@ class WarpGaitEnv:
         self.ctrl_idx = torch.tensor([i for leg in LEG_CTRL_IDX for i in leg], dtype=torch.long, device=self.device)
         self.leg_sign = torch.tensor(LEG_CTRL_SIGN, **f32)
         self.leg_offset = torch.tensor(LEG_CTRL_OFFSET, **f32)
-        self.p_lo = torch.tensor([PARAM_RANGES[k][0] for k in PARAM_NAMES], **f32)
-        self.p_hi = torch.tensor([PARAM_RANGES[k][1] for k in PARAM_NAMES], **f32)
+        ranges = omni.PARAM_RANGES if cfg.omni else PARAM_RANGES
+        self.p_lo = torch.tensor([ranges[k][0] for k in PARAM_NAMES], **f32)
+        self.p_hi = torch.tensor([ranges[k][1] for k in PARAM_NAMES], **f32)
         self.p_rate = torch.tensor([PARAM_RATES[k] for k in PARAM_NAMES], **f32)
         self.p_delta = torch.tensor([PARAM_DELTA_SCALES[k] for k in PARAM_NAMES], **f32)
-        self.p_base = torch.tensor(
-            [cfg.step_height, cfg.step_length, cfg.cycle_time, cfg.body_height], **f32
-        )
+        if cfg.omni:  # its own nominal gait in real foot positions (envs/omni_common.py)
+            base = [omni.STEP_HEIGHT, omni.REF_STEP_LENGTH, cfg.cycle_time, omni.STANCE_DEPTH]
+        else:
+            base = [cfg.step_height, cfg.step_length, cfg.cycle_time, cfg.body_height]
+        self.p_base = torch.tensor(base, **f32)
         self.p_center = 0.5 * (self.p_lo + self.p_hi)
         self.p_scale = (0.5 * (self.p_hi - self.p_lo)).clamp_min(1e-9)
         if self.dt >= 0.5 * PARAM_RANGES["cycle_time"][0]:
@@ -421,6 +445,23 @@ class WarpGaitEnv:
         self.quat = torch.zeros(n, 4, **f32)
         self.qvel = torch.zeros(n, mjm.nv, **f32)
         self.foot_force = torch.zeros(n, 4, **f32)
+
+        # ---- omni mode / shoves ----
+        self.policy_dt = self.dt * self.decimation
+        geom = omni.LegGeometry(mjm)
+        self.foot_xy = torch.tensor(geom.neutral_xy(), **f32)  # (4, 2)
+        self.leg_geom = {k: torch.tensor(getattr(geom, k), **f32) for k in ("plane_y", "shoulder", "axis_sign", "outward")}
+        self.leg_geom.update(l1=geom.l1, l2=geom.l2, shoulder_z=geom.shoulder_z)
+        self.omni_ctrl_idx = torch.tensor(geom.ctrl_index.reshape(-1), dtype=torch.long, device=self.device)
+        self.cmd_thresh = torch.tensor(omni.MOVE_THRESHOLD, **f32)
+        self.cmd_step = torch.tensor(omni.COMMAND_SLEW, **f32) * self.policy_dt
+        self.cmd_mix = torch.tensor(cfg.cmd_mix, **f32)
+        self.command_target = torch.zeros(n, 3, **f32)
+        self.cmd_timer = torch.zeros(n, **f32)
+        self.push_timer = torch.full((n,), float("inf"), **f32)
+        # 0.5 s averages of the body velocity and the command, to log tracking errors without the gait's ripple
+        self.vel_avg = torch.zeros(n, 3, **f32)
+        self.cmd_avg = torch.zeros(n, 3, **f32)
 
         for g in self.groups:
             g.capture()
@@ -516,14 +557,101 @@ class WarpGaitEnv:
         sw_z = (b0 + b3) * bh + (b1 + b2) * lift
         st_x = half - sl * t
         swing = self.swing_masks[self.active_pair]  # (N,4)
+        rs = self.cfg.residual_scale
+        if self.cfg.omni:
+            # same curves with a unit stride, scaled by each leg's stride vector; no lift at zero command
+            frac = swing * (0.5 * (b3 - b0) + 0.5 * shape * (b2 - b1)) + (1 - swing) * (0.5 - t)
+            lift = (bh - sh * self._move_amount()[:, None]).clamp_min(1e-4)
+            z = swing * ((b0 + b3) * bh + (b1 + b2) * lift) + (1 - swing) * bh
+            sx, sy = self._leg_strides(sd[:, None], sl)
+            return torch.stack([frac * sx, frac * sy, z], dim=-1) + residuals.clamp(-rs, rs)
         x = swing * sw_x + (1 - swing) * st_x
         z = swing * sw_z + (1 - swing) * bh
         y = torch.zeros_like(x)
-        rs = self.cfg.residual_scale
         return torch.stack([x, y, z], dim=-1) + residuals.clamp(-rs, rs)
+
+    def _move_amount(self) -> torch.Tensor:
+        """(N,) batched ``omni_common.move_amount``."""
+        return (self.command.abs() / self.cmd_thresh).amax(dim=1).clamp(max=1.0)
+
+    def _leg_strides(self, half_cycle: torch.Tensor, step_length: torch.Tensor):
+        """(N,4) x and y strides, batched ``omni_common.leg_stride``. Inputs are (N,1)."""
+        vx, vy, wz = self.command[:, 0:1], self.command[:, 1:2], self.command[:, 2:3]
+        gx = torch.where(vx >= 0.0, omni.GAIN_FORWARD, omni.GAIN_BACKWARD)
+        scale = half_cycle * step_length / omni.REF_STEP_LENGTH
+        sx = (gx * vx - omni.GAIN_YAW * wz * self.foot_xy[None, :, 1]) * scale
+        sy = (omni.GAIN_LATERAL * vy + omni.GAIN_YAW * wz * self.foot_xy[None, :, 0]) * scale
+        mx, my = omni.MAX_STRIDE
+        return sx.clamp(-mx, mx), sy.clamp(-my, my)
+
+    def _sample_commands(self, n: int) -> torch.Tensor:
+        """(N,3) random target commands."""
+        cfg = self.cfg
+        cmd = torch.stack(
+            [
+                self._uniform(*cfg.cmd_vx_range, n),
+                self._uniform(*cfg.cmd_vy_range, n),
+                self._uniform(*cfg.cmd_yaw_rate_range, n),
+            ],
+            dim=1,
+        )
+        if not cfg.omni:
+            return cmd
+        kind = torch.multinomial(self.cmd_mix, n, replacement=True, generator=self.gen)
+        keep = torch.stack([(kind == 1 + i) | (kind == 4) for i in range(3)], dim=1)
+        return torch.where(keep, cmd, 0.0)
+
+    def _advance_commands(self) -> None:
+        """Omni mode, once per policy step: new targets when their time is up, then slew towards them."""
+        cfg, n = self.cfg, self.num_envs
+        if cfg.fixed_command is None:
+            self.cmd_timer = self.cmd_timer - self.policy_dt * (~self.settling).float()
+            new = self.cmd_timer <= 0.0
+            self.command_target = torch.where(new[:, None], self._sample_commands(n), self.command_target)
+            self.cmd_timer = torch.where(new, self._uniform(*cfg.cmd_resample_s, n), self.cmd_timer)
+        delta = (self.command_target - self.command).clamp(-self.cmd_step, self.cmd_step)
+        self.command = torch.where(self.settling[:, None], 0.0, self.command + delta)
+
+    def _push_robots(self, active: torch.Tensor) -> None:
+        cfg, n = self.cfg, self.num_envs
+        self.push_timer = self.push_timer - self.policy_dt * active.float()
+        push = active & (self.push_timer <= 0.0)
+        ang = self._uniform(0.0, 2.0 * math.pi, n)
+        speed = self._uniform(0.0, cfg.push_vel, n) * push.float()
+        kick = torch.stack([speed * torch.cos(ang), speed * torch.sin(ang)], dim=1)
+        for g, s in zip(self.groups, self.slices):
+            g.qvel[:, :2] += kick[s]
+        self.push_timer = torch.where(push, self._uniform(*cfg.push_interval_s, n), self.push_timer)
+
+    def _apply_leg_ik(self, targets: torch.Tensor) -> None:
+        """Omni mode: batched ``omni_common.LegGeometry.solve`` for (N,4,3) (dx, dy, depth) targets."""
+        G = self.leg_geom
+        py, sh, l1, l2 = G["plane_y"], G["shoulder"], G["l1"], G["l2"]
+        y = py + targets[..., 1]
+        z = G["shoulder_z"] - targets[..., 2]
+        r = torch.sqrt(y * y + z * z)
+        zp = -torch.sqrt((r * r - py * py).clamp_min(1e-12))
+        tilt = torch.atan2(z, y) - torch.atan2(zp, py)
+        tilt = torch.atan2(torch.sin(tilt), torch.cos(tilt))
+        fx = (sh[:, :, 0].mean(dim=1) + targets[..., 0])[..., None]
+        dx, dz = fx - sh[..., 0], zp[..., None] - sh[..., 1]
+        d = torch.sqrt(dx * dx + dz * dz)
+        ok = ((d <= l1 + l2) & (d >= abs(l2 - l1))).all(dim=-1) & (r > py.abs())
+        ds = d.clamp_min(1e-9)
+        a = (l1 * l1 - l2 * l2 + ds * ds) / (2 * ds)
+        h = (l1 * l1 - a * a).clamp_min(0.0).sqrt()
+        nx, nz = -dz / ds, dx / ds
+        sgn = torch.where(nx * G["outward"] >= 0.0, 1.0, -1.0)
+        ex, ez = a * dx / ds + sgn * h * nx, a * dz / ds + sgn * h * nz
+        q = G["axis_sign"] * torch.atan2(-ex, -ez)
+        vals = torch.cat([tilt[..., None], q], dim=-1).view(-1, 12)
+        old = self.ctrl[:, self.omni_ctrl_idx]
+        self.ctrl[:, self.omni_ctrl_idx] = torch.where(ok.repeat_interleave(3, dim=1), vals, old)
 
     def _apply_ik(self, targets: torch.Tensor) -> None:
         """Vectorized ``solve_leg_ik_3dof`` + ``apply_leg_angles`` (mode 2)."""
+        if self.cfg.omni:
+            return self._apply_leg_ik(targets)
         x = targets[..., 0] * FORWARD_SIGN
         y = targets[..., 1]
         z = targets[..., 2]
@@ -592,6 +720,18 @@ class WarpGaitEnv:
         sd = (self.p_cur[:, 2] * 0.5).clamp_min(1e-4)
         phase_norm = (self.phase_elapsed / sd).clamp(0.0, 1.0)
         cycle_phase = self.active_pair.float() * 0.5 + phase_norm * 0.5
+        foot_vel = s[:, self.i_fvel]
+        if self.cfg.omni:  # heading-free, identical at yaw = 0 (omni_common.remove_yaw)
+            yaw = torch.atan2(Rm[:, 1, 0], Rm[:, 0, 0])
+            ch, sh = torch.cos(0.5 * yaw), torch.sin(0.5 * yaw)
+            w, x, y, z = quat_n.unbind(-1)
+            q = torch.stack([ch * w + sh * z, ch * x + sh * y, ch * y - sh * x, ch * z - sh * w], dim=-1)
+            quat_n = torch.where(q[:, :1] >= 0.0, q, -q)
+            cy, sy = torch.cos(yaw)[:, None], torch.sin(yaw)[:, None]
+            fv = foot_vel.view(-1, 4, 3)
+            foot_vel = torch.stack(
+                [cy * fv[..., 0] + sy * fv[..., 1], cy * fv[..., 1] - sy * fv[..., 0], fv[..., 2]], dim=-1
+            ).reshape(-1, 12)
         obs = torch.cat(
             [
                 pos[:, 2:3],
@@ -601,7 +741,7 @@ class WarpGaitEnv:
                 s[:, self.i_jpos],
                 s[:, self.i_jvel],
                 foot_b,
-                s[:, self.i_fvel],
+                foot_vel,
                 self.foot_force,
                 (self.p_cur - self.p_center) / self.p_scale,
                 torch.sin(2 * math.pi * cycle_phase)[:, None],
@@ -638,6 +778,21 @@ class WarpGaitEnv:
 
         v_err = (vx - cvx) ** 2 + (vy - cvy) ** 2
         swing = self.swing_masks[self.active_pair] > 0.5
+        still = torch.zeros_like(z)
+        bob = torch.zeros_like(z)
+        depth_err = torch.zeros_like(z)
+        if self.cfg.omni:
+            bob = s[:, self.i_linvel][:, 2] ** 2
+            # gait depth + the policy's mean foot-height correction; terrain does not enter
+            depth = self.p_cur[:, 3] + action[:, 4:].reshape(-1, 4, 3)[..., 2].mean(dim=1) * self.cfg.residual_scale
+            depth_err = (depth - omni.STANCE_DEPTH) ** 2
+            moving = self._move_amount()
+            still = 1.0 - moving
+            swing = swing & (moving[:, None] > 0.5)  # standing: all four feet belong on the ground
+        yaw_err2 = (yaw_rate - cyaw) ** 2
+        yaw_kernel = torch.exp(-yaw_err2 / self.cfg.yaw_tracking_sigma2)
+        if self.cfg.yaw_tracking_sigma2_wide > 0.0:
+            yaw_kernel = 0.5 * (yaw_kernel + torch.exp(-yaw_err2 / self.cfg.yaw_tracking_sigma2_wide))
         touching = self.foot_force > 0.05
         # +0.25 when a swing foot is in the air or a stance foot is loaded, else -0.25
         contact_score = torch.where(swing != touching, 0.25, -0.25).sum(dim=1)
@@ -646,8 +801,7 @@ class WarpGaitEnv:
             [
                 w["velocity_tracking"] * torch.exp(-v_err / self.cfg.velocity_sigma2),
                 -w["lateral_velocity"] * (vy - cvy).abs(),
-                -w["yaw_rate_penalty"] * (yaw_rate - cyaw) ** 2
-                + self.cfg.yaw_tracking_weight * (torch.exp(-((yaw_rate - cyaw) ** 2) / self.cfg.yaw_tracking_sigma2) - 1.0),
+                -w["yaw_rate_penalty"] * yaw_err2 + self.cfg.yaw_tracking_weight * (yaw_kernel - 1.0),
                 -w["tilt_penalty"] * (roll * roll + pitch * pitch),
                 -w["height_penalty"] * (z - self.init_height) ** 2,
                 w["contact_pattern"] * contact_score,
@@ -655,6 +809,9 @@ class WarpGaitEnv:
                 -w["action_rate_cost"] * ((action - self.prev_action) ** 2).sum(dim=1),
                 -w["joint_vel_cost"] * (self.qvel * self.qvel).sum(dim=1),
                 torch.full_like(z, w["survival_bonus"]),
+                -w["stand_still"] * still * (action * action).sum(dim=1),
+                -w["vertical_velocity"] * bob,
+                -w["stance_depth"] * depth_err,
                 torch.zeros_like(z),
             ],
             dim=1,
@@ -695,7 +852,8 @@ class WarpGaitEnv:
             tilt = math.radians(cfg.init_tilt_deg)
             roll = (2 * self._rand(n) - 1) * tilt
             pitch = (2 * self._rand(n) - 1) * tilt
-            qpos[:, 3:7] = _euler_to_quat(roll, pitch, torch.zeros_like(roll))
+            yaw = self._uniform(-math.pi, math.pi, n) if cfg.omni else torch.zeros_like(roll)
+            qpos[:, 3:7] = _euler_to_quat(roll, pitch, yaw)
 
         if self.servo_motor:
             kp, arm_mul, damp_mul, fl_mul, tau = self._sample_servo(n)
@@ -735,15 +893,16 @@ class WarpGaitEnv:
         if cfg.fixed_command is not None:
             cmd = torch.tensor(cfg.fixed_command, device=self.device).repeat(n, 1)
         else:
-            cmd = torch.stack(
-                [
-                    self._uniform(*cfg.cmd_vx_range, n),
-                    self._uniform(*cfg.cmd_vy_range, n),
-                    self._uniform(*cfg.cmd_yaw_rate_range, n),
-                ],
-                dim=1,
-            )
+            cmd = self._sample_commands(n)
+        if cfg.omni:  # stand while settling, then slew to the target
+            self.command_target = torch.where(mask[:, None], cmd, self.command_target)
+            self.cmd_timer = torch.where(mask, self._uniform(*cfg.cmd_resample_s, n), self.cmd_timer)
+            cmd = torch.zeros_like(cmd)
         self.command = torch.where(mask[:, None], cmd, self.command)
+        if cfg.push_vel > 0.0:
+            self.push_timer = torch.where(mask, self._uniform(*cfg.push_interval_s, n), self.push_timer)
+        self.vel_avg = torch.where(mask[:, None], 0.0, self.vel_avg)
+        self.cmd_avg = torch.where(mask[:, None], 0.0, self.cmd_avg)
         if cfg.ep_length_range is not None:
             lo, hi = cfg.ep_length_range
             L = torch.randint(int(lo), int(hi) + 1, (n,), generator=self.gen, device=self.device)
@@ -799,6 +958,8 @@ class WarpGaitEnv:
         terminated = torch.zeros(n, dtype=torch.bool, device=self.device)
         z_lim = 0.35 * self.init_height.clamp_min(1e-3)
         tilt_lim = math.radians(30.0)
+        if cfg.push_vel > 0.0:
+            self._push_robots(active)
         for _ in range(self.decimation):
             self._apply_ik(self._controller_update(residuals))
             if cfg.randomize and cfg.motor_noise_std > 0.0:
@@ -821,6 +982,11 @@ class WarpGaitEnv:
         self.step_count = self.step_count + active.long()
         self.prev_action = torch.where(active[:, None], a, self.prev_action)
         truncated = active & (self.step_count >= self.max_steps)
+        metrics = {}
+        if cfg.omni:
+            xy = self.body_xy().abs()
+            truncated |= active & self.is_rough & ((xy[:, 0] > cfg.rough_bounds[0]) | (xy[:, 1] > cfg.rough_bounds[1]))
+            metrics = self._tracking_metrics(active)
         terminated = (terminated & active) | bad
         self.ep_return += torch.where(active, reward, 0.0)
         self.ep_length += active.long()
@@ -831,6 +997,8 @@ class WarpGaitEnv:
         z_now = self.sens[:, self.i_z]
         self.init_height = torch.where(done_settle, z_now, self.init_height)
         self.settling = self.settling & ~done_settle
+        if cfg.omni:  # the observation shows the command the next step will use
+            self._advance_commands()
 
         obs = self._compute_obs()
         done = terminated | truncated
@@ -842,7 +1010,7 @@ class WarpGaitEnv:
             "episode_return": self.ep_return.clone(),
             "episode_length": self.ep_length.clone(),
             "episode_fell": terminated & active,
-            "episode_metrics": {"fall_rate": (terminated.float(), done & active)},
+            "episode_metrics": {"fall_rate": (terminated.float(), done & active), **metrics},
         }
         # Unconditional (no host sync): with thousands of worlds some finish every step.
         self._reset_worlds(done)
@@ -851,6 +1019,18 @@ class WarpGaitEnv:
         return obs, torch.where(active, reward, 0.0), terminated, truncated, info
 
     # ------------------------------------------------------------- monitoring
+    def _tracking_metrics(self, active: torch.Tensor) -> Dict[str, Tuple[torch.Tensor, torch.Tensor]]:
+        """Mean |velocity - command| of 0.5 s averages (m/s, m/s, rad/s), for TensorBoard."""
+        RT = _quat_to_mat(self.quat).transpose(1, 2)
+        v = (RT @ self.sens[:, self.i_linvel, None]).squeeze(-1)
+        w = (RT @ self.sens[:, self.i_angvel, None]).squeeze(-1)
+        k = self.policy_dt / 0.5
+        a = active[:, None]
+        self.vel_avg = torch.where(a, self.vel_avg + k * (torch.stack([v[:, 0], v[:, 1], w[:, 2]], 1) - self.vel_avg), 0.0)
+        self.cmd_avg = torch.where(a, self.cmd_avg + k * (self.command - self.cmd_avg), 0.0)
+        err = torch.nan_to_num((self.vel_avg - self.cmd_avg).abs())
+        return {name: (err[:, i], active) for i, name in enumerate(("err_vx", "err_vy", "err_yaw"))}
+
     def buffer_usage(self) -> Dict[str, float]:
         """Peak contact / constraint usage, to check nconmax / njmax headroom."""
         out = {}

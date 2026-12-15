@@ -1,0 +1,104 @@
+GPU PPO Training (task=walk)
+========================================
+task: walk
+total_timesteps: 40000000
+num_envs: 4096
+n_steps: 24
+n_epochs: 5
+n_minibatches: 4
+learning_rate: 0.001
+lr_schedule: adaptive
+desired_kl: 0.01
+gamma: 0.995
+gae_lambda: 0.95
+clip_range: 0.2
+ent_coef: 0.005
+vf_coef: 1.0
+max_grad_norm: 1.0
+init_log_std: 0.0
+max_std: None
+bound_coef: 1.0
+obs_mode: full
+servo: motor
+vel_sigma2: 0.01
+yaw_weight: 1.0
+step_height: None
+episode_seconds: None
+push_vel: 0.2
+omni: True
+cmd_vx: (-0.15, 0.2)
+cmd_vy: (-0.1, 0.1)
+cmd_yaw: (-0.6, 0.6)
+stand_height: None
+reset_std: None
+reward_overrides: None
+network_size: large
+norm_obs: True
+norm_reward: True
+clip_obs: 10.0
+clip_reward: 10.0
+flat_fraction: 0.33
+rough_spawn: True
+fix_hfield_normals: True
+use_curriculum: True
+curr_start_scale: 0.3
+curr_fraction: 0.4
+run_name: warp_omni_ik_bounded
+log_root: runs
+checkpoint_every: 10000000
+seed: 0
+device: cuda:0
+--- env ---
+num_envs: 4096
+flat_fraction: 0.33
+rough_model_path: model/world_train.xml
+flat_model_path: model/world.xml
+body_height: 0.05
+step_length: 0.06
+step_height: 0.03
+cycle_time: 0.8
+swing_shape: 0.35
+residual_scale: 0.01
+max_episode_steps: 1600
+ep_length_range: (400, 2000)
+settle_steps: 200
+control_decimation: 10
+cmd_vx_range: (-0.15, 0.2)
+cmd_vy_range: (-0.1, 0.1)
+cmd_yaw_rate_range: (-0.6, 0.6)
+fixed_command: None
+randomize: True
+friction_range: (0.7, 1.2)
+mass_range: (0.9, 1.1)
+motor_noise_std: 0.0
+obs_noise: True
+init_xy_noise: 0.05
+init_tilt_deg: 5.0
+rough_spawn_xy: (-4.5, 4.5, -6.5, 6.5)
+terrain_scale: 0.3
+servo_model: motor
+yaw_tracking_weight: 1.0
+yaw_tracking_sigma2: 0.01
+velocity_sigma2: 0.01
+servo_kp: 30.0
+servo_armature: 0.015
+servo_damping: 0.68
+servo_frictionloss: 0.05
+servo_torque: 4.4
+kp_scale: (0.7, 1.4)
+armature_scale: (0.6, 1.6)
+damping_scale: (0.8, 1.2)
+frictionloss_scale: (0.5, 1.5)
+strength_range: (0.8, 1.0)
+omni: True
+cmd_resample_s: (2.0, 6.0)
+cmd_mix: (0.12, 0.28, 0.18, 0.16, 0.26)
+yaw_tracking_sigma2_wide: 0.1
+push_vel: 0.2
+push_interval_s: (4.0, 8.0)
+rough_bounds: (6.6, 8.8)
+fix_hfield_normals: True
+nconmax: 64
+njmax: 320
+seed: 0
+device: cuda:0

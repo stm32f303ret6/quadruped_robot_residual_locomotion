@@ -16,6 +16,7 @@ from typing import Dict, Optional, Tuple
 
 import numpy as np
 
+from envs.omni_common import leg_stride, move_amount
 from gait_controller import GaitParameters, LEG_NAMES, DIAGONAL_PAIRS
 
 
@@ -69,6 +70,10 @@ class RobustAdaptiveGaitController:
         param_ranges: Min/max bounds per parameter.
         param_rates: Max change per second for each parameter (units per second).
             Defaults give a smooth, ~1-2 s settling time across the full range.
+        omni_foot_xy: (4, 2) foot positions relative to the body. If given, the trot
+            follows ``self.command`` in any direction (see envs/omni_common.py)
+            instead of always stepping forward by ``step_length``, and the
+            targets are (dx, dy, depth) for ``omni_common.LegGeometry``.
     """
 
     DEFAULT_RANGES: Dict[str, Tuple[float, float, float]] = {
@@ -91,6 +96,7 @@ class RobustAdaptiveGaitController:
         residual_scale: float = 0.01,
         param_ranges: Optional[Dict[str, Tuple[float, float, float]]] = None,
         param_rates: Optional[Dict[str, float]] = None,
+        omni_foot_xy: Optional[np.ndarray] = None,
     ) -> None:
         self.base_params = base_params or GaitParameters()
         self.residual_scale = float(residual_scale)
@@ -107,6 +113,10 @@ class RobustAdaptiveGaitController:
 
         self._lateral_offsets = dict(self.base_params.lateral_offsets)
         self._swing_shape = float(self.base_params.swing_shape)
+        self.command = np.zeros(3)  # (vx, vy, yaw_rate), omni mode only
+        self._omni_foot_xy = (
+            None if omni_foot_xy is None else dict(zip(LEG_NAMES, np.asarray(omni_foot_xy, dtype=float)))
+        )
 
     @staticmethod
     def _snapshot_params(p: GaitParameters) -> Dict[str, float]:
@@ -160,7 +170,20 @@ class RobustAdaptiveGaitController:
             self.swing_pair = DIAGONAL_PAIRS["pair_b"]
             self.stance_pair = DIAGONAL_PAIRS["pair_a"]
 
+    def _eval_leg_omni(self, leg: str, phase: float, swing: bool) -> np.ndarray:
+        half_cycle = self._current["cycle_time"] * 0.5
+        sx, sy = leg_stride(self.command, self._omni_foot_xy[leg], half_cycle, self._current["step_length"])
+        body_height = self._current["body_height"]
+        if swing:
+            lift = self._current["step_height"] * move_amount(self.command)
+            frac, z = _swing_eval(phase, 1.0, body_height, lift, self._swing_shape)
+        else:
+            frac, z = _stance_eval(phase, 1.0, body_height)
+        return np.array([frac * sx, frac * sy, z], dtype=float)
+
     def _eval_leg(self, leg: str, phase: float, swing: bool) -> np.ndarray:
+        if self._omni_foot_xy is not None:
+            return self._eval_leg_omni(leg, phase, swing)
         if swing:
             x, z = _swing_eval(
                 phase,

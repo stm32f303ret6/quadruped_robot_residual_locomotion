@@ -128,6 +128,24 @@ python3 play_robust_policy.py --model ... --normalize ... --servo motor --determ
 
 two reward changes (GPU env only, off by default): `--yaw-weight 1.0` adds yaw-rate tracking, because without it every policy walked in a curve (about 1 m sideways over 15 s on flat ground), and `--vel-sigma2 0.01` narrows the speed reward from 0.2 m/s to 0.1 m/s wide, which the 0.05-0.18 m/s commands need. on the GPU, full-height rough terrain with stiff servos is somewhat harder than on CPU MuJoCo (`python3 tests/check_warp_parity.py --servo motor`: the scripted trot travels 0.17 m on GPU vs 0.28 m on CPU in 8 s; flat and low terrain match).
 
+### driving it: sideways, turning, standing (omni mode)
+
+the original trot only steps forward. in omni mode (`envs/omni_common.py`, opt-in) the scripted trot itself follows `(vx, vy, yaw rate)`: each foot sweeps along the velocity its leg has to move at, and at zero command the robot stands instead of marching. observations are heading-free (yaw removed from the quaternion, foot velocities in the heading frame): the original ones contain the absolute heading, which was always about 0 in training.
+
+omni mode also has its own leg kinematics. `ik.py` does not match robot.xml (its joint zero is 90° off): with the original trot a foot target 4 cm forward lands 15 mm *behind* the hip (`FORWARD_SIGN = -1` hides that), strides come out about a third of their length, and the legs stand almost straight, so the body walks at ~105 mm with the 5-bar nearly closed. `omni_common.LegGeometry` reads the legs from robot.xml and solves the 5-bar exactly (within 1 mm in simulation), with the knees out. the omni trot is written in real foot positions: stance 85 mm below the shoulders (body at ~87 mm, the stand policy's knees-out pose), 2.5 cm foot lift. the scripted trot alone, with no policy, follows the commands on flat ground within about 10% (`tests/eval_omni_cpu.py --baseline --flat`). the original mode and the trained policies are unchanged.
+
+```bash
+python3 play_robust_policy.py --model runs/<run>/final_model.zip --normalize runs/<run>/vec_normalize.pkl --keyboard   # add --flat for flat ground
+python3 tests/eval_omni_cpu.py --model runs/<run>/final_model.zip --normalize runs/<run>/vec_normalize.pkl            # velocity reached per command, falls
+python3 play_robust_policy.py --keyboard                                                                              # no policy: the scripted steerable trot
+python3 train_warp_ppo.py --omni --push-vel 0.2 --timesteps 300000000
+python3 tests/check_warp_parity.py --omni                                                                             # GPU vs CPU
+```
+
+training with `--omni` adds three things to the GPU env's reward and trainer (all off in the original mode): a vertical-velocity penalty (without it the policy bobbed 2 cm per step), a penalty on the mean leg depth straying from 85 mm (it crouched to 70 mm when standing), and a bound loss on action means outside [-1, 1] (`--bound-coef`, default 1 with `--omni`): actions are clipped, so the means drifted past the limits and 70-98% of the actions sat there, out of reach of the action costs; with it 7-28%. 40M steps (27 min on the RTX 3060), CPU MuJoCo, 12 episodes per command, randomized robot and servo: on rough terrain 0.142 m/s at 0.15 forward, 0.095 at 0.10 back, 0.07 at 0.08 sideways, 0.36-0.43 rad/s at 0.5 turning; no falls in 400 s on flat, rough, and rough with 0.2 m/s shoves.
+
+W/S forward/back, A/D sideways, Q/E turn, +/- forward speed (0.01 m/s steps; `--speed` sets the starting value, default 0.15), R reset, Esc quit. the forward speed goes from 0.03 m/s (slower, the trot stands) up to the top of the policy's trained range (`cmd_vx` in its config.txt, 0.20 m/s by default), or 0.15 m/s for the scripted trot alone (6 cm stride per 0.4 s half cycle; the policy gets faster by shortening the cycle). the keyboard mode always uses the realistic servo model. policies trained for the original trot cannot drive the omni trot (their corrections belong to the other foot geometry): train with `--omni` from scratch; an untrained policy starts out as the steerable trot.
+
 files:
 
 - `envs/warp_gait_env.py`: batched version of `RobustGaitEnv` (same 92-D observation, rewards, termination and domain randomization; per-world mass/inertia/friction). flat (`world.xml`) and rough (`world_train.xml`) worlds run side by side in one batch.
