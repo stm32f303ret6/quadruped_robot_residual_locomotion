@@ -117,7 +117,7 @@ python3 tests/eval_policy_cpu.py --model ... --normalize ... --servo motor
 python3 play_robust_policy.py --model ... --normalize ... --servo motor --deterministic   # or --video walk.mp4 --no-viewer
 ```
 
-`runs/warp_gait_motor_final_20261205_084550` (200M steps, 2.1 h, three stages; see its `NOTES.md`). CPU MuJoCo, realistic servo, 64 episodes x 15 s, randomized, commands 0.06-0.18 m/s:
+`warp_gait_motor_final_20261205_084550` (no longer in `runs/`, see below; 200M steps, 2.1 h, three stages; see its `NOTES.md`). CPU MuJoCo, realistic servo, 64 episodes x 15 s, randomized, commands 0.06-0.18 m/s:
 
 | policy | terrain | falls | speed RMSE | speed at cmd 0.18 | forward distance (15 s) |
 |---|---|---|---|---|---|
@@ -142,9 +142,9 @@ python3 train_warp_ppo.py --omni --push-vel 0.2 --timesteps 300000000
 python3 tests/check_warp_parity.py --omni                                                                             # GPU vs CPU
 ```
 
-training with `--omni` adds three things to the GPU env's reward and trainer (all off in the original mode): a vertical-velocity penalty (without it the policy bobbed 2 cm per step), a penalty on the mean leg depth straying from 85 mm (it crouched to 70 mm when standing), and a bound loss on action means outside [-1, 1] (`--bound-coef`, default 1 with `--omni`): actions are clipped, so the means drifted past the limits and 70-98% of the actions sat there, out of reach of the action costs; with it 7-28%. 40M steps (27 min on the RTX 3060), CPU MuJoCo, 12 episodes per command, randomized robot and servo: on rough terrain 0.142 m/s at 0.15 forward, 0.095 at 0.10 back, 0.07 at 0.08 sideways, 0.36-0.43 rad/s at 0.5 turning; no falls in 400 s on flat, rough, and rough with 0.2 m/s shoves.
+training with `--omni` adds three things to the GPU env's reward and trainer (all off in the original mode): a vertical-velocity penalty (without it the policy bobbed 2 cm per step), a penalty on the mean leg depth straying from 85 mm (it crouched to 70 mm when standing), and a bound loss on action means outside [-1, 1] (`--bound-coef`, default 1 with `--omni`): actions are clipped, so the means drifted past the limits and 70-98% of the actions sat there, out of reach of the action costs; with it 7-28%. `runs/warp_omni_ik_bounded_20261214_225706` (current walking policy): 40M steps (27 min on the RTX 3060), CPU MuJoCo, 12 episodes per command, randomized robot and servo: on rough terrain 0.142 m/s at 0.15 forward, 0.095 at 0.10 back (0.140 at 0.15 back, 24 episodes, also no falls on flat or with shoves), 0.07 at 0.08 sideways, 0.36-0.43 rad/s at 0.5 turning; no falls in 400 s on flat, rough, and rough with 0.2 m/s shoves.
 
-W/S forward/back, A/D sideways, Q/E turn, +/- forward speed (0.01 m/s steps; `--speed` sets the starting value, default 0.15), R reset, Esc quit. the forward speed goes from 0.03 m/s (slower, the trot stands) up to the top of the policy's trained range (`cmd_vx` in its config.txt, 0.20 m/s by default), or 0.15 m/s for the scripted trot alone (6 cm stride per 0.4 s half cycle; the policy gets faster by shortening the cycle). the keyboard mode always uses the realistic servo model. policies trained for the original trot cannot drive the omni trot (their corrections belong to the other foot geometry): train with `--omni` from scratch; an untrained policy starts out as the steerable trot.
+W/S forward/back, A/D sideways, Q/E turn, +/- walking speed of W and S (0.01 m/s steps; `--speed` sets the starting value, default 0.15), R reset, Esc quit. the speed goes from 0.03 m/s (slower, the trot stands) up to the top of the policy's forward range (`cmd_vx` in its config.txt, 0.20 m/s by default), the same for W and S. the backward range in training is narrower (0.15 m/s by default), but the policy follows faster backward commands too (see above). the scripted trot alone goes up to 0.15 m/s forward and back (6 cm stride per 0.4 s half cycle; the policy gets faster by shortening the cycle). walking while turning or stepping sideways is capped at 0.12 m/s. the keyboard mode always uses the realistic servo model. policies trained for the original trot cannot drive the omni trot (their corrections belong to the other foot geometry): train with `--omni` from scratch; an untrained policy starts out as the steerable trot.
 
 files:
 
@@ -207,7 +207,7 @@ results for the normal-stance policy `warp_getup_v2_stops_20261205_074133` (no l
 
 what made the difference over the first policies (v1, 2026-12-04): the first policy re-aimed its servos 100 times a second at absolute targets, so its commands chattered (servo targets moving at 37 rad/s while "standing") and it never ended in a clean stance. delta actions at 50 Hz make holding still the default, the stand-still and feet rewards ask for a quiet four-legged stance, and the elbow stops removed the folded leg. training is also much faster: 99% success in training after 18M steps (the first realistic-servo policy needed 80M steps to reach 80%).
 
-`runs/` only keeps the current walking policy (`warp_gait_motor_final_20261205_084550`) and the current get-up policy (`warp_getup_low3_20261212_192707`). all earlier runs mentioned here and in the `NOTES.md` files are in the git history; to get one back: `git checkout 9476c5f -- runs/<run>`.
+`runs/` only keeps the current walking policy (`warp_omni_ik_bounded_20261214_225706`) and the current get-up policy (`warp_getup_low3_20261212_192707`). all earlier runs mentioned here and in the `NOTES.md` files are in the git history; to get one back: `git checkout 220a30a -- runs/<run>` for the forward-only walk `warp_gait_motor_final_20261205_084550` and the omni runs `warp_omni_ik_20261214_215019` and `warp_omni_ik_smooth_20261214_222433`, `git checkout 9476c5f -- runs/<run>` for older ones.
 
 ## baseline vs RL policy comparison
 
@@ -217,7 +217,7 @@ generate a three-panel comparison plot for:
 2. baseline on rough terrain
 3. trained residual policy on rough terrain
 
-run the test:
+run the test (it needs a forward-only policy, not an omni one: restore `warp_gait_motor_final_20261205_084550` first with `git checkout 220a30a -- runs/warp_gait_motor_final_20261205_084550`):
 
 ```bash
 python3 tests/compare_baseline_robust.py \

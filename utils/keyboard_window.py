@@ -12,9 +12,9 @@ import glfw
 import mujoco
 import numpy as np
 
-# Speed per key (m/s, m/s, rad/s); the forward speed can be changed while driving (+/-)
-FORWARD, BACKWARD, SIDEWAYS, TURN = 0.15, 0.10, 0.08, 0.5
-# Walking forward and turning or stepping sideways at the same time: at most this fast
+# Speed per key (m/s, m/s, rad/s); W and S walk at the speed set while driving (+/-)
+FORWARD, SIDEWAYS, TURN = 0.15, 0.08, 0.5
+# Walking forward or back and turning or stepping sideways at the same time: at most this fast
 COMBINED_FORWARD = 0.12
 SPEED_STEP = 0.01
 
@@ -26,26 +26,26 @@ KEYS = {
     "Q": (glfw.KEY_Q, glfw.KEY_LEFT),
     "E": (glfw.KEY_E, glfw.KEY_RIGHT),
 }
-HELP = ("W/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n+/-  forward speed\n"
+HELP = ("W/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n+/-  walking speed\n"
         "R  reset   Esc  quit\nmouse  rotate, zoom")
 
 
-def command_from_keys(held: Iterable[str], forward: float = FORWARD) -> Tuple[float, float, float]:
-    """(vx, vy, yaw rate) for the held keys, W walking at ``forward`` m/s; opposite keys cancel."""
+def command_from_keys(held: Iterable[str], speed: float = FORWARD) -> Tuple[float, float, float]:
+    """(vx, vy, yaw rate) for the held keys, W and S walking at ``speed`` m/s; opposite keys cancel."""
     k = set(held)
     vy = SIDEWAYS * (("A" in k) - ("D" in k))
     wz = TURN * (("Q" in k) - ("E" in k))
     vx = 0.0
-    if "W" in k and "S" not in k:
-        vx = min(forward, COMBINED_FORWARD) if (vy or wz) else forward
-    elif "S" in k and "W" not in k:
-        vx = -BACKWARD
+    if ("W" in k) != ("S" in k):
+        vx = min(speed, COMBINED_FORWARD) if (vy or wz) else speed
+        if "S" in k:
+            vx = -vx
     return vx, vy, wz
 
 
 class KeyboardWindow:
     def __init__(self, model: mujoco.MjModel, title: str = "quadruped", visible: bool = True,
-                 forward: float = FORWARD, forward_range: Tuple[float, float] = (0.03, FORWARD)) -> None:
+                 speed: float = FORWARD, speed_range: Tuple[float, float] = (0.03, FORWARD)) -> None:
         if not glfw.init():
             raise RuntimeError("could not open a window (GLFW); is a display available?")
         glfw.window_hint(glfw.VISIBLE, glfw.TRUE if visible else glfw.FALSE)
@@ -65,8 +65,8 @@ class KeyboardWindow:
         self.orbit = 0.0       # mouse rotation relative to the robot's heading (deg)
         self.heading = None    # smoothed robot heading (deg)
         self.reset_requested = False
-        self.forward_range = forward_range
-        self.forward = float(np.clip(forward, *forward_range))  # speed of W (m/s), +/- change it
+        self.speed_range = speed_range
+        self.speed = float(np.clip(speed, *speed_range))  # walking speed of W and S (m/s), +/- change it
         self._mouse = None
         glfw.set_key_callback(self.window, self._on_key)
         glfw.set_scroll_callback(self.window, self._on_scroll)
@@ -77,7 +77,7 @@ class KeyboardWindow:
             return
         if key in (glfw.KEY_EQUAL, glfw.KEY_KP_ADD, glfw.KEY_MINUS, glfw.KEY_KP_SUBTRACT):
             step = SPEED_STEP if key in (glfw.KEY_EQUAL, glfw.KEY_KP_ADD) else -SPEED_STEP
-            self.forward = float(np.clip(round(self.forward + step, 3), *self.forward_range))
+            self.speed = float(np.clip(round(self.speed + step, 3), *self.speed_range))
         if action != glfw.PRESS:
             return
         if key == glfw.KEY_ESCAPE:

@@ -8,7 +8,8 @@ from typing import Dict, Optional
 import numpy as np
 
 
-# Fastest forward speed of the scripted trot alone: 6 cm stride (omni_common.MAX_STRIDE) per 0.4 s half cycle
+# Fastest speed of the scripted trot alone, forward and back (omni_common.GAIN_BACKWARD = GAIN_FORWARD):
+# 6 cm stride (omni_common.MAX_STRIDE) per 0.4 s half cycle
 SCRIPTED_MAX_FORWARD = 0.15
 
 

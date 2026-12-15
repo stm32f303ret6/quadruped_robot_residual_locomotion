@@ -8,7 +8,7 @@ Usage:
     # Baseline (zero residuals, fixed gait params, no policy):
     python3 play_robust_policy.py --baseline --seconds 17 --no-viewer
 
-    # Drive it yourself (W/S forward/back, A/D sideways, Q/E turn, +/- forward speed, R reset, Esc quit)
+    # Drive it yourself (W/S forward/back, A/D sideways, Q/E turn, +/- walking speed, R reset, Esc quit)
     # with a --omni policy, or the scripted steerable trot without --model:
     python3 play_robust_policy.py --model <run>/final_model.zip \
         --normalize <run>/vec_normalize.pkl --keyboard [--flat] [--speed 0.18]
@@ -116,19 +116,19 @@ def run_keyboard(args: argparse.Namespace) -> int:
     if not speed_range[0] <= args.speed <= speed_range[1]:
         print(f"--speed {args.speed} is outside {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s for this "
               f"{'policy' if policy.policy is not None else 'trot'}; clipped")
-    print(f"Driving with: {policy.label}, forward speed {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s\n"
+    print(f"Driving with: {policy.label}, speed {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s forward and back\n"
           f"{HELP}\n(click the window first)")
     # stay on the heightfield
     limit = None if args.flat else env.model.hfield_size[0, :2] - 0.3
 
-    window = KeyboardWindow(env.model, forward=args.speed, forward_range=speed_range)
+    window = KeyboardWindow(env.model, speed=args.speed, speed_range=speed_range)
     dt = env.model.opt.timestep * env.control_decimation
     obs, _ = env.reset()
     speed = np.zeros(3)  # 0.5 s average, for the display
     next_tick, step = time.perf_counter(), 0
     try:
         while not window.closed:
-            env.set_command(*command_from_keys(window.held_keys(), window.forward))
+            env.set_command(*command_from_keys(window.held_keys(), window.speed))
             obs, _, fell, truncated, _ = env.step(policy.act(obs))
             pos = env.sensor_reader.read_sensor("body_pos")
             rot = quat_wxyz_to_R(env.sensor_reader.get_body_quaternion())
@@ -138,7 +138,7 @@ def run_keyboard(args: argparse.Namespace) -> int:
             if step % 2 == 0:  # 50 frames per second
                 c = env.command_target
                 window.draw(env.data, pos, rot.as_euler("xyz")[2],
-                            f"W speed  {window.forward:.2f} m/s ({speed_range[0]:.2f}-{speed_range[1]:.2f}, +/-)\n"
+                            f"speed  {window.speed:.2f} m/s ({speed_range[0]:.2f}-{speed_range[1]:.2f}, +/-)\n"
                             f"          command   robot\nforward  {c[0]:+6.2f}   {speed[0]:+6.2f} m/s\n"
                             f"left     {c[1]:+6.2f}   {speed[1]:+6.2f} m/s\nturn     {c[2]:+6.2f}   {speed[2]:+6.2f} rad/s")
             outside = limit is not None and bool(np.any(np.abs(pos[:2]) > limit))
@@ -409,8 +409,8 @@ def main() -> int:
     p.add_argument("--keyboard", action="store_true",
                    help="drive with W/S (forward/back), A/D (sideways), Q/E (turn); uses the realistic servo model")
     p.add_argument("--speed", type=float, default=0.15,
-                   help="keyboard: forward speed of W (m/s); +/- change it while driving, up to the policy's "
-                        "trained maximum (scripted trot: 0.15)")
+                   help="keyboard: walking speed of W and S (m/s); +/- change it while driving, up to the policy's "
+                        "trained maximum forward speed (scripted trot: 0.15)")
     args = p.parse_args()
     return run_keyboard(args) if args.keyboard else run(args)
 
