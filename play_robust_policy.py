@@ -11,7 +11,8 @@ Usage:
     # Drive it yourself (W/S forward/back, A/D sideways, Q/E turn, +/- walking speed, R reset, Esc quit)
     # with a --omni policy, or the scripted steerable trot without --model. With a get-up policy, 1/2/3 switch
     # between no stand (limp), stand and walk; 4 walks with the scripted trot alone (no RL); F switches between flat
-    # and rough ground (model/world_rougher.xml: the training terrain's bumps twice as tall).
+    # and rough ground (model/world_rougher.xml: the training terrain's bumps twice as tall). Ctrl + right drag moves
+    # the robot, Ctrl + left drag turns it: e.g. put it anywhere, upside down, in mode 1, then 2 stands it up.
     python3 play_robust_policy.py --model <run>/final_model.zip \
         --normalize <run>/vec_normalize.pkl --keyboard [--flat] [--speed 0.18] \
         [--stand-model <getup run>/final_model.zip --stand-normalize <getup run>/vec_normalize.pkl]
@@ -144,9 +145,11 @@ def run_keyboard(args: argparse.Namespace) -> int:
             if window.reset_requested:
                 window.reset_requested = False
                 window.heading = None
+                window.release()
                 robot.reset()
                 speed[:] = 0.0
                 next_tick = time.perf_counter()
+            window.apply_drag(robot.model, robot.data)  # the robot held with the mouse, if it is
             dt = robot.step(command_from_keys(held, window.speed))
             pos, yaw, vel = robot.body()
             speed += dt / 0.5 * (vel - speed)
@@ -170,6 +173,7 @@ def run_keyboard(args: argparse.Namespace) -> int:
             if m.nhfield and bool(np.any(np.abs(pos[:2]) > m.hfield_size[0, :2] - 0.3)):
                 print("reached the edge of the terrain, restarting")
                 window.heading = None
+                window.release()
                 robot.reset()
                 speed[:] = 0.0
             next_tick += dt

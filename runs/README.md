@@ -28,10 +28,13 @@ Click the window, then:
 | **W/S**, **A/D**, **Q/E** | forward/back, sideways, turn (modes 3 and 4) |
 | **+/-** | walking speed of W and S (0.03-0.20 m/s) |
 | **F** | flat or rough ground (52 mm bumps, twice those of the walk policy's training terrain: the trot without RL, mode 4, nearly stalls there, the walk policy still walks); the robot starts again at the middle, in the same mode |
+| **Ctrl + right drag** | move the robot: lift it, carry it, put it down (with **Shift**: along the ground, toward or away from you). Works in every mode: put it anywhere, on its back or side, in mode 1, then 2 stands it up |
+| **Ctrl + left drag** | turn the robot, e.g. over onto its back (with **Shift**: about the other axis) |
 | **R**, **Esc** | reset, quit |
 
 Add `--flat` to start on flat ground. Without `--stand-model` and `--stand-normalize` there is no stand mode, and a fall while walking restarts the robot.
 The walk policy was trained in omni mode (`--omni`, realistic servo model), so it only runs with `--keyboard`. Without `--model` and `--normalize`, `--keyboard` walks with the scripted steerable trot alone.
+Put down by hand in an odd pose, the stand policy now and then folds the front-left leg through its straight position while getting up, so that the leg bends the wrong way; it then stands on three legs and never stands cleanly (walking does not take over). Press R. In tests: 59 of 60 random placements stood up cleanly, and 97 of its 100 standard get-ups.
 The stand policy was trained on flat ground only. On rough ground it measures its height above the ground under its feet, and it stands, gets up and hands over to walking on both bumpy grounds too.
 
 Velocity reached per command, and falls, without a window:

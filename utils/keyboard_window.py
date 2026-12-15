@@ -2,6 +2,10 @@
 
 ``mujoco.viewer`` cannot be used for driving: W/A/S/D/Q/E toggle its display options (wireframe, shadows, ...) and it
 does not report key releases. This is a plain GLFW window with a camera that follows the robot from behind.
+
+The robot can be picked up with the mouse, as in MuJoCo's own viewer: Ctrl + right drag moves it, Ctrl + left drag
+turns it (Shift: the other plane or axis). A spring pulls the grabbed point toward the mouse (mjv_applyPerturbForce)
+and the robot's weight is taken off while it is moved, so it can be carried (apply_drag, every step).
 """
 
 from __future__ import annotations
@@ -30,7 +34,8 @@ KEYS = {
 PRESS_KEYS = {glfw.KEY_1: "1", glfw.KEY_KP_1: "1", glfw.KEY_2: "2", glfw.KEY_KP_2: "2", glfw.KEY_3: "3",
               glfw.KEY_KP_3: "3", glfw.KEY_4: "4", glfw.KEY_KP_4: "4", glfw.KEY_F: "F"}
 HELP = ("1/2/3/4  no stand / stand / walk / no RL\nW/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n"
-        "+/-  walking speed\nF  flat / rough ground\nR  reset   Esc  quit\nmouse  rotate, zoom")
+        "+/-  walking speed\nF  flat / rough ground\nR  reset   Esc  quit\nmouse  rotate, zoom\n"
+        "Ctrl+right drag  move the robot\n  (+Shift  along the ground)\nCtrl+left drag  turn the robot")
 
 
 def command_from_keys(held: Iterable[str], speed: float = FORWARD) -> Tuple[float, float, float]:
@@ -44,6 +49,29 @@ def command_from_keys(held: Iterable[str], speed: float = FORWARD) -> Tuple[floa
         if "S" in k:
             vx = -vx
     return vx, vy, wz
+
+
+MAX_PULL = 3.0  # strongest pull of the mouse on the robot, in robot weights (besides carrying its weight)
+
+
+def apply_perturbation(model: mujoco.MjModel, data: mujoco.MjData, p: mujoco.MjvPerturb) -> None:
+    """Set data.xfrc_applied to the mouse's spring on the held body (mjv_applyPerturbForce), zero if none.
+
+    While moving it, the body's weight (with everything attached) is carried too: MuJoCo's spring alone cannot lift
+    the robot. Once per policy step (10-20 ms) is often enough: the spring is slow, about 1 swing a second."""
+    data.xfrc_applied[:] = 0.0
+    if not p.active:
+        return
+    mujoco.mjv_applyPerturbForce(model, data, p)
+    if p.active & mujoco.mjtPertBit.mjPERT_TRANSLATE:
+        body = p.select
+        weight = -model.opt.gravity[2] * model.body_subtreemass[body]
+        pull = np.linalg.norm(data.xfrc_applied[body, :3])
+        if pull > MAX_PULL * weight:  # the mouse far away: no flinging it into the ground or the sky
+            data.xfrc_applied[body] *= MAX_PULL * weight / pull
+        lift = np.array([0.0, 0.0, weight])
+        data.xfrc_applied[body, :3] += lift
+        data.xfrc_applied[body, 3:] += np.cross(data.subtree_com[body] - data.xipos[body], lift)
 
 
 class KeyboardWindow:
@@ -72,9 +100,14 @@ class KeyboardWindow:
         self.speed_range = speed_range
         self.speed = float(np.clip(speed, *speed_range))  # walking speed of W and S (m/s), +/- change it
         self._mouse = None
+        self.perturb = mujoco.MjvPerturb()  # the robot held with the mouse
+        mujoco.mjv_defaultPerturb(self.perturb)
+        self._drag_button = None  # mouse button holding the robot
+        self._drawn = None        # (model, data) of the last frame: what the mouse can pick
         glfw.set_key_callback(self.window, self._on_key)
         glfw.set_scroll_callback(self.window, self._on_scroll)
         glfw.set_cursor_pos_callback(self.window, self._on_cursor)
+        glfw.set_mouse_button_callback(self.window, self._on_button)
 
     def _on_key(self, window, key, _scancode, action, _mods) -> None:
         if action not in (glfw.PRESS, glfw.REPEAT):
@@ -103,12 +136,74 @@ class KeyboardWindow:
         self.scene = mujoco.MjvScene(model, maxgeom=2000)
         self.context = mujoco.MjrContext(model, mujoco.mjtFontScale.mjFONTSCALE_150)
         self.heading = None
+        self.release()
+        self._drawn = None
+
+    # ------------------------------------------------------------ mouse drag
+    @property
+    def dragging(self) -> bool:
+        return self._drag_button is not None
+
+    def release(self) -> None:
+        """Let go of the robot (also when it is reset or the world changes)."""
+        self.perturb.active = 0
+        self.perturb.select = 0  # else it stays highlighted
+        self._drag_button = None
+
+    def _on_button(self, window, button, action, mods) -> None:
+        if action == glfw.RELEASE:
+            if button == self._drag_button:
+                self.release()
+            return
+        if not mods & glfw.MOD_CONTROL or button not in (glfw.MOUSE_BUTTON_LEFT, glfw.MOUSE_BUTTON_RIGHT):
+            return
+        if self._drawn is None:
+            return
+        m, d = self._drawn
+        x, y = glfw.get_cursor_pos(window)
+        width, height = glfw.get_window_size(window)
+        if width == 0 or height == 0:
+            return
+        point = np.zeros(3)
+        geom, flex, skin = (np.zeros(1, np.int32) for _ in range(3))
+        body = mujoco.mjv_select(m, d, self.option, width / height, x / width, (height - y) / height, self.scene,
+                                 point, geom, flex, skin)
+        if body < 0:
+            return
+        root = int(m.body_rootid[body])  # a click on a leg holds the whole robot, at the clicked point
+        if m.body_jntnum[root] == 0 or m.jnt_type[m.body_jntadr[root]] != mujoco.mjtJoint.mjJNT_FREE:
+            return  # the ground or another fixed body
+        p = self.perturb
+        p.select = root
+        p.localpos[:] = d.xmat[root].reshape(3, 3).T @ (point - d.xpos[root])
+        mujoco.mjv_initPerturb(m, d, self.scene, p)
+        p.active = int(mujoco.mjtPertBit.mjPERT_TRANSLATE if button == glfw.MOUSE_BUTTON_RIGHT
+                       else mujoco.mjtPertBit.mjPERT_ROTATE)
+        self._drag_button = button
+
+    def _drag(self, window, dx: float, dy: float) -> None:
+        shift = (glfw.get_key(window, glfw.KEY_LEFT_SHIFT) == glfw.PRESS
+                 or glfw.get_key(window, glfw.KEY_RIGHT_SHIFT) == glfw.PRESS)
+        mouse = mujoco.mjtMouse
+        if self._drag_button == glfw.MOUSE_BUTTON_RIGHT:
+            action = mouse.mjMOUSE_MOVE_H if shift else mouse.mjMOUSE_MOVE_V
+        else:
+            action = mouse.mjMOUSE_ROTATE_H if shift else mouse.mjMOUSE_ROTATE_V
+        _, height = glfw.get_window_size(window)
+        m, d = self._drawn
+        mujoco.mjv_movePerturb(m, d, action, dx / height, dy / height, self.scene, self.perturb)  # dy > 0: down
+
+    def apply_drag(self, model: mujoco.MjModel, data: mujoco.MjData) -> None:
+        """Before each step: the force of the mouse on the robot it holds, nothing when it holds none."""
+        apply_perturbation(model, data, self.perturb)
 
     def _on_scroll(self, _window, _dx, dy) -> None:
         self.camera.distance = float(np.clip(self.camera.distance * 0.9 ** dy, 0.25, 4.0))
 
     def _on_cursor(self, window, x, y) -> None:
-        if self._mouse is not None and glfw.get_mouse_button(window, glfw.MOUSE_BUTTON_LEFT) == glfw.PRESS:
+        if self._mouse is not None and self.dragging:
+            self._drag(window, x - self._mouse[0], y - self._mouse[1])
+        elif self._mouse is not None and glfw.get_mouse_button(window, glfw.MOUSE_BUTTON_LEFT) == glfw.PRESS:
             self.orbit -= 0.3 * (x - self._mouse[0])
             self.camera.elevation = float(np.clip(self.camera.elevation - 0.3 * (y - self._mouse[1]), -89.0, 5.0))
         self._mouse = (x, y)
@@ -127,15 +222,17 @@ class KeyboardWindow:
         yaw_deg = float(np.degrees(yaw))
         if self.heading is None:
             self.heading = yaw_deg
-        self.heading += 0.06 * ((yaw_deg - self.heading + 180.0) % 360.0 - 180.0)
+        if not self.dragging:  # the view would turn with the robot being turned
+            self.heading += 0.06 * ((yaw_deg - self.heading + 180.0) % 360.0 - 180.0)
         self.camera.lookat[:] = position
         self.camera.azimuth = self.heading + self.orbit
         width, height = glfw.get_framebuffer_size(self.window)
         if width == 0 or height == 0:  # minimized
             return
         view = mujoco.MjrRect(0, 0, width, height)
-        mujoco.mjv_updateScene(model or self.model, data, self.option, None, self.camera, mujoco.mjtCatBit.mjCAT_ALL,
-                               self.scene)
+        self._drawn = (model or self.model, data)
+        mujoco.mjv_updateScene(model or self.model, data, self.option, self.perturb, self.camera,
+                               mujoco.mjtCatBit.mjCAT_ALL, self.scene)
         mujoco.mjr_render(view, self.scene, self.context)
         grid = mujoco.mjtGridPos
         mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, grid.mjGRID_TOPLEFT, view, HELP, "", self.context)
