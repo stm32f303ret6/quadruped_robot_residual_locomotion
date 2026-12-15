@@ -59,15 +59,24 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
     metadata = {"render_modes": []}
 
     def __init__(self, cfg: Optional[GetupConfig] = None, start_kind: Optional[str] = None,
-                 seed: Optional[int] = None) -> None:
+                 seed: Optional[int] = None, world_path: Optional[str] = None) -> None:
+        """``world_path``: playback in another world than ``cfg.model_path`` (e.g. rough terrain). The stand reference
+        is still measured on ``cfg.model_path``, and heights are measured above the ground under the robot, so the
+        observation means what it meant on the flat training floor."""
         super().__init__()
         self.cfg = cfg or GetupConfig()
         self.v2 = self.cfg.version >= 2
         self.start_kind = start_kind  # None: sample from cfg.start_probs
-        self.model = mujoco.MjModel.from_xml_path(self.cfg.model_path)
+        self.model = mujoco.MjModel.from_xml_path(world_path or self.cfg.model_path)
         patch_servo_model(self.model, self.cfg)
         self.data = mujoco.MjData(self.model)
         m = self.model
+        hfields = np.flatnonzero(m.geom_type == mujoco.mjtGeom.mjGEOM_HFIELD)
+        self.hfield_geom = int(hfields[0]) if len(hfields) else -1
+        self._ground_data = None  # static geom poses for ground_z
+        if self.hfield_geom >= 0:
+            self._ground_data = mujoco.MjData(m)
+            mujoco.mj_forward(m, self._ground_data)
 
         def adr(name: str) -> int:
             return int(m.sensor_adr[mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SENSOR, name)])
@@ -77,7 +86,8 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         self.a_angvel = adr("body_angvel")
         self.a_jpos = np.array([adr(nm) for nm in JOINT_SENSORS])
         self.a_jvel = np.array([adr(nm) for nm in JOINT_VEL_SENSORS])
-        self.a_foot_z = np.array([adr(nm) + 2 for nm in FOOT_SENSORS])
+        self.a_foot = np.array([adr(nm) for nm in FOOT_SENSORS])
+        self.a_foot_z = self.a_foot + 2
         qsid = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_SENSOR, "body_quat")
         self.robot_bid = int(m.sensor_objid[qsid])
         key = mujoco.mj_name2id(m, mujoco.mjtObj.mjOBJ_KEY, "initial")
@@ -145,11 +155,25 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         w_b = Rm.T @ s[self.a_angvel:self.a_angvel + 3]
         return -Rm[2, :], v_b, w_b, float(Rm[2, 2])
 
+    def ground_z(self, x: float, y: float) -> float:
+        """Height of the ground under (x, y): 0 on a flat floor."""
+        if self.hfield_geom < 0:
+            return 0.0
+        dist = mujoco.mj_rayHfield(self.model, self._ground_data, self.hfield_geom, np.array([x, y, 1.0]),
+                                   np.array([0.0, 0.0, -1.0]))
+        return 1.0 - dist if dist >= 0.0 else 0.0
+
     def height(self) -> float:
-        return float(self.data.sensordata[self.a_pos + 2])
+        """Body height above the ground."""
+        x, y, z = self.data.sensordata[self.a_pos:self.a_pos + 3]
+        return float(z - self.ground_z(x, y))
 
     def feet_down(self) -> np.ndarray:
-        return (self.data.sensordata[self.a_foot_z] < self.foot_contact_z).astype(np.float64)
+        s = self.data.sensordata
+        z = s[self.a_foot_z]
+        if self.hfield_geom >= 0:
+            z = z - np.array([self.ground_z(s[a], s[a + 1]) for a in self.a_foot])
+        return (z < self.foot_contact_z).astype(np.float64)
 
     def pose_rmse(self) -> float:
         return float(np.sqrt(np.mean((self.data.sensordata[self.a_jpos] - self.stand_q) ** 2)))
@@ -407,7 +431,7 @@ class GetupEnv(gym.Env):  # type: ignore[misc]
         mujoco.mj_resetData(m, d)
         if self.key_id != -1:
             mujoco.mj_resetDataKeyframe(m, d, self.key_id)
-        d.qpos[0:3] = [0.0, 0.0, z0]
+        d.qpos[0:3] = [0.0, 0.0, z0 + self.ground_z(0.0, 0.0)]
         d.qpos[3:7] = quat
         d.qvel[:] = 0.0
         settle_pose = self.stance_pose.copy() if kind == "stand" else rng.uniform(-1.0, 1.0, 12)

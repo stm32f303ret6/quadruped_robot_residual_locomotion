@@ -6,7 +6,7 @@ does not report key releases. This is a plain GLFW window with a camera that fol
 
 from __future__ import annotations
 
-from typing import Iterable, Set, Tuple
+from typing import Iterable, List, Set, Tuple
 
 import glfw
 import mujoco
@@ -26,8 +26,11 @@ KEYS = {
     "Q": (glfw.KEY_Q, glfw.KEY_LEFT),
     "E": (glfw.KEY_E, glfw.KEY_RIGHT),
 }
-HELP = ("W/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n+/-  walking speed\n"
-        "R  reset   Esc  quit\nmouse  rotate, zoom")
+# Keys that act once per press (see KeyboardWindow.pop_presses)
+PRESS_KEYS = {glfw.KEY_1: "1", glfw.KEY_KP_1: "1", glfw.KEY_2: "2", glfw.KEY_KP_2: "2", glfw.KEY_3: "3",
+              glfw.KEY_KP_3: "3", glfw.KEY_F: "F"}
+HELP = ("1/2/3  no stand / stand / walk\nW/S  forward / back\nA/D  step left / right\nQ/E  turn left / right\n"
+        "+/-  walking speed\nF  flat / rough ground\nR  reset   Esc  quit\nmouse  rotate, zoom")
 
 
 def command_from_keys(held: Iterable[str], speed: float = FORWARD) -> Tuple[float, float, float]:
@@ -65,6 +68,7 @@ class KeyboardWindow:
         self.orbit = 0.0       # mouse rotation relative to the robot's heading (deg)
         self.heading = None    # smoothed robot heading (deg)
         self.reset_requested = False
+        self.presses: List[str] = []  # PRESS_KEYS values pressed since the last pop_presses()
         self.speed_range = speed_range
         self.speed = float(np.clip(speed, *speed_range))  # walking speed of W and S (m/s), +/- change it
         self._mouse = None
@@ -84,6 +88,21 @@ class KeyboardWindow:
             glfw.set_window_should_close(window, True)
         elif key == glfw.KEY_R:
             self.reset_requested = True
+        elif key in PRESS_KEYS:
+            self.presses.append(PRESS_KEYS[key])
+
+    def pop_presses(self) -> List[str]:
+        presses, self.presses = self.presses, []
+        return presses
+
+    def set_model(self, model: mujoco.MjModel) -> None:
+        """Draw another world (e.g. the other terrain) from now on."""
+        glfw.make_context_current(self.window)
+        self.context.free()
+        self.model = model
+        self.scene = mujoco.MjvScene(model, maxgeom=2000)
+        self.context = mujoco.MjrContext(model, mujoco.mjtFontScale.mjFONTSCALE_150)
+        self.heading = None
 
     def _on_scroll(self, _window, _dx, dy) -> None:
         self.camera.distance = float(np.clip(self.camera.distance * 0.9 ** dy, 0.25, 4.0))
@@ -102,7 +121,9 @@ class KeyboardWindow:
         glfw.poll_events()
         return {name for name, codes in KEYS.items() if any(glfw.get_key(self.window, c) == glfw.PRESS for c in codes)}
 
-    def draw(self, data: mujoco.MjData, position: np.ndarray, yaw: float, status: str) -> None:
+    def draw(self, data: mujoco.MjData, position: np.ndarray, yaw: float, status: str,
+             model: mujoco.MjModel = None) -> None:
+        """``model``: the model simulating ``data``, if not the one the window was made for (same world)."""
         yaw_deg = float(np.degrees(yaw))
         if self.heading is None:
             self.heading = yaw_deg
@@ -113,7 +134,8 @@ class KeyboardWindow:
         if width == 0 or height == 0:  # minimized
             return
         view = mujoco.MjrRect(0, 0, width, height)
-        mujoco.mjv_updateScene(self.model, data, self.option, None, self.camera, mujoco.mjtCatBit.mjCAT_ALL, self.scene)
+        mujoco.mjv_updateScene(model or self.model, data, self.option, None, self.camera, mujoco.mjtCatBit.mjCAT_ALL,
+                               self.scene)
         mujoco.mjr_render(view, self.scene, self.context)
         grid = mujoco.mjtGridPos
         mujoco.mjr_overlay(mujoco.mjtFont.mjFONT_NORMAL, grid.mjGRID_TOPLEFT, view, HELP, "", self.context)

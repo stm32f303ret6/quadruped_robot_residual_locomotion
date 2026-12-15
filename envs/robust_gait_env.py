@@ -524,6 +524,24 @@ class RobustGaitEnv(gym.Env):  # type: ignore[misc]
             raise RuntimeError("set_command needs omni=True: the original trot only steps forward")
         self.command_target = np.array([vx, vy, yaw_rate], dtype=float)
 
+    def resume(self) -> np.ndarray:
+        """Omni mode: take over a robot that is already standing (put into ``data`` by another controller) instead of
+        resetting it: same dynamics and state, the trot starts from its first phase at zero command. Returns the
+        observation."""
+        if not self.omni:
+            raise RuntimeError("resume needs omni=True")
+        mujoco.mj_forward(self.model, self.data)
+        self.controller.reset()
+        self.controller.command = np.zeros(3)
+        self.command = np.zeros(3, dtype=np.float32)
+        self.command_target = np.zeros(3)
+        self.step_count = 0
+        self.previous_action[:] = 0.0
+        self.low_height_counter = 0
+        self._terminated_by_fall = False
+        self.initial_body_height = float(self.sensor_reader.read_sensor("body_pos")[2])
+        return self._get_observation()
+
     def reset(self, *, seed: Optional[int] = None, options: Optional[dict] = None):
         super().reset(seed=seed)
 

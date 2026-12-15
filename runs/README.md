@@ -4,20 +4,34 @@ Two policies, simulation only. Run every command from the repository root. They 
 
 | | folder | what it does |
 |---|---|---|
-| **walk** | `warp_omni_ik_bounded_20261214_225706/` | steerable walk: forward/back, sideways and turning on flat or rough ground, stands at zero command; cannot get up after a fall |
+| **walk** | `warp_omni_ik_bounded_20261214_225706/` | steerable walk: forward/back, sideways and turning on flat or rough ground, stands at zero command; cannot get up after a fall by itself (the keyboard mode hands over to the stand policy) |
 | **stand** | `warp_getup_low3_20261212_192707/` | gets up from any position and holds a low stance (about 83 mm body height) |
 
-## walk
+## drive it: walk and stand
 
 ```bash
-python3 play_robust_policy.py \
+python3 play_robust_policy.py --keyboard \
   --model runs/warp_omni_ik_bounded_20261214_225706/final_model.zip \
   --normalize runs/warp_omni_ik_bounded_20261214_225706/vec_normalize.pkl \
-  --keyboard
+  --stand-model runs/warp_getup_low3_20261212_192707/final_model.zip \
+  --stand-normalize runs/warp_getup_low3_20261212_192707/vec_normalize.pkl
 ```
 
-Click the window, then hold **W/S** (forward/back), **A/D** (sideways), **Q/E** (turn); **+/-** change the walking speed of W and S (0.03-0.20 m/s). **R** resets, **Esc** quits. Add `--flat` for a flat floor.
-The policy was trained in omni mode (`--omni`, realistic servo model), so it only runs with `--keyboard`. Without `--model` and `--normalize`, `--keyboard` drives the scripted steerable trot alone.
+Click the window, then:
+
+| key | |
+|---|---|
+| **1** | no stand: servos off, the legs go limp |
+| **2** | stand: the stand policy gets up from wherever the robot lies and holds the stance (the start mode) |
+| **3** | walk: the walk policy follows the keys below. If the robot is down, it gets up first; if it falls while walking, it gets up and walks on |
+| **W/S**, **A/D**, **Q/E** | forward/back, sideways, turn (walk mode) |
+| **+/-** | walking speed of W and S (0.03-0.20 m/s) |
+| **F** | flat or rough ground; the robot starts again at the middle, in the same mode |
+| **R**, **Esc** | reset, quit |
+
+Add `--flat` to start on flat ground. Without `--stand-model` and `--stand-normalize` there is no stand mode, and a fall while walking restarts the robot.
+The walk policy was trained in omni mode (`--omni`, realistic servo model), so it only runs with `--keyboard`. Without `--model` and `--normalize`, `--keyboard` walks with the scripted steerable trot alone.
+The stand policy was trained on flat ground only. On rough ground it measures its height above the ground under the robot, and it stands, gets up and hands over to walking there too.
 
 Velocity reached per command, and falls, without a window:
 

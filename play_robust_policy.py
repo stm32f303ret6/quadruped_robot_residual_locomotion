@@ -9,9 +9,11 @@ Usage:
     python3 play_robust_policy.py --baseline --seconds 17 --no-viewer
 
     # Drive it yourself (W/S forward/back, A/D sideways, Q/E turn, +/- walking speed, R reset, Esc quit)
-    # with a --omni policy, or the scripted steerable trot without --model:
+    # with a --omni policy, or the scripted steerable trot without --model. With a get-up policy, 1/2/3 switch
+    # between no stand (limp), stand and walk; F switches between flat and rough ground.
     python3 play_robust_policy.py --model <run>/final_model.zip \
-        --normalize <run>/vec_normalize.pkl --keyboard [--flat] [--speed 0.18]
+        --normalize <run>/vec_normalize.pkl --keyboard [--flat] [--speed 0.18] \
+        [--stand-model <getup run>/final_model.zip --stand-normalize <getup run>/vec_normalize.pkl]
 
     # Headless: append --no-viewer (and prefix with MUJOCO_GL=egl in shell).
 """
@@ -100,14 +102,13 @@ def make_env(model_path: str, fixed_cmd: Tuple[float, float, float], randomize: 
 
 
 def run_keyboard(args: argparse.Namespace) -> int:
-    """Drive the robot with W/A/S/D/Q/E on the steerable trot (envs/omni_common.py)."""
-    from utils.keyboard_window import HELP, KeyboardWindow, command_from_keys
+    """Drive the robot with W/A/S/D/Q/E on the steerable trot (envs/omni_common.py); 1/2/3 switch between no stand,
+    stand (get-up policy, --stand-model) and walk, F between flat and rough ground (utils/robot_modes.py)."""
     from envs.omni_common import MOVE_THRESHOLD
+    from utils.keyboard_window import HELP, KeyboardWindow, command_from_keys
+    from utils.robot_modes import WORLDS, RobotModes
     from utils.steering import SteeredPolicy
 
-    # the steerable trot is calibrated for the realistic servo model
-    env = make_env("model/world.xml" if args.flat else "model/world_train.xml", (0.0, 0.0, 0.0), args.randomize,
-                   args.terrain_scale, servo="motor", step_height=args.step_height, omni=True)
     policy = SteeredPolicy(None if args.baseline else args.model, args.normalize)
     if policy.note:
         print(policy.note)
@@ -116,41 +117,59 @@ def run_keyboard(args: argparse.Namespace) -> int:
     if not speed_range[0] <= args.speed <= speed_range[1]:
         print(f"--speed {args.speed} is outside {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s for this "
               f"{'policy' if policy.policy is not None else 'trot'}; clipped")
-    print(f"Driving with: {policy.label}, speed {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s forward and back\n"
-          f"{HELP}\n(click the window first)")
-    # stay on the heightfield
-    limit = None if args.flat else env.model.hfield_size[0, :2] - 0.3
 
-    window = KeyboardWindow(env.model, speed=args.speed, speed_range=speed_range)
-    dt = env.model.opt.timestep * env.control_decimation
-    obs, _ = env.reset()
+    def walk_env(flat: bool) -> RobustGaitEnv:  # the steerable trot is calibrated for the realistic servo model
+        return make_env(WORLDS[flat], (0.0, 0.0, 0.0), args.randomize, args.terrain_scale, servo="motor",
+                        step_height=args.step_height, omni=True)
+
+    robot = RobotModes(walk_env, policy, args.stand_model, args.stand_normalize, flat=args.flat)
+    print(f"Walking with: {policy.label}, speed {speed_range[0]:.2f}-{speed_range[1]:.2f} m/s forward and back\n"
+          f"Standing with: {args.stand_model or 'nothing (no --stand-model): no stand mode'}\n"
+          f"{HELP}\n(click the window first)")
+
+    window = KeyboardWindow(robot.model, speed=args.speed, speed_range=speed_range)
     speed = np.zeros(3)  # 0.5 s average, for the display
-    next_tick, step = time.perf_counter(), 0
+    next_tick, since_frame, shown = time.perf_counter(), 1.0, None
     try:
         while not window.closed:
-            env.set_command(*command_from_keys(window.held_keys(), window.speed))
-            obs, _, fell, truncated, _ = env.step(policy.act(obs))
-            pos = env.sensor_reader.read_sensor("body_pos")
-            rot = quat_wxyz_to_R(env.sensor_reader.get_body_quaternion())
-            vel = np.r_[rot.inv().apply(env.sensor_reader.read_sensor("body_linvel"))[:2],
-                        rot.inv().apply(env.sensor_reader.read_sensor("body_angvel"))[2]]
-            speed += dt / 0.5 * (vel - speed)
-            if step % 2 == 0:  # 50 frames per second
-                c = env.command_target
-                window.draw(env.data, pos, rot.as_euler("xyz")[2],
-                            f"speed  {window.speed:.2f} m/s ({speed_range[0]:.2f}-{speed_range[1]:.2f}, +/-)\n"
-                            f"          command   robot\nforward  {c[0]:+6.2f}   {speed[0]:+6.2f} m/s\n"
-                            f"left     {c[1]:+6.2f}   {speed[1]:+6.2f} m/s\nturn     {c[2]:+6.2f}   {speed[2]:+6.2f} rad/s")
-            outside = limit is not None and bool(np.any(np.abs(pos[:2]) > limit))
-            if fell or truncated or outside or window.reset_requested:
-                if fell or outside:
-                    print("fell, restarting" if fell else "reached the edge of the terrain, restarting")
+            held = window.held_keys()
+            for key in window.pop_presses():
+                if key == "F":
+                    window.set_model(robot.toggle_terrain())
+                    speed[:] = 0.0
+                else:
+                    robot.select(int(key))
+            if window.reset_requested:
                 window.reset_requested = False
                 window.heading = None
-                obs, _ = env.reset()
+                robot.reset()
                 speed[:] = 0.0
                 next_tick = time.perf_counter()
-            step += 1
+            dt = robot.step(command_from_keys(held, window.speed))
+            pos, yaw, vel = robot.body()
+            speed += dt / 0.5 * (vel - speed)
+            ground = "flat" if robot.flat else "rough"
+            if (robot.label, ground, robot.note) != shown:
+                shown = (robot.label, ground, robot.note)
+                print(f"mode {robot.label}, {ground} ground" + (f": {robot.note}" if robot.note else ""))
+            since_frame += dt
+            if since_frame >= 0.02:  # 50 frames per second
+                since_frame = 0.0
+                c = robot.command
+                window.draw(robot.data, pos, yaw,
+                            f"mode   {robot.label}    ground  {ground} (F)\n"
+                            + (f"{robot.note}\n" if robot.note else "")
+                            + f"speed  {window.speed:.2f} m/s ({speed_range[0]:.2f}-{speed_range[1]:.2f}, +/-)\n"
+                            f"          command   robot\nforward  {c[0]:+6.2f}   {speed[0]:+6.2f} m/s\n"
+                            f"left     {c[1]:+6.2f}   {speed[1]:+6.2f} m/s\nturn     {c[2]:+6.2f}   {speed[2]:+6.2f} rad/s",
+                            model=robot.model)
+            # stay on the heightfield
+            m = robot.model
+            if m.nhfield and bool(np.any(np.abs(pos[:2]) > m.hfield_size[0, :2] - 0.3)):
+                print("reached the edge of the terrain, restarting")
+                window.heading = None
+                robot.reset()
+                speed[:] = 0.0
             next_tick += dt
             slack = next_tick - time.perf_counter()
             if slack > 0.0:
@@ -411,6 +430,9 @@ def main() -> int:
     p.add_argument("--speed", type=float, default=0.15,
                    help="keyboard: walking speed of W and S (m/s); +/- change it while driving, up to the policy's "
                         "trained maximum forward speed (scripted trot: 0.15)")
+    p.add_argument("--stand-model", default=None,
+                   help="keyboard: get-up policy for the stand mode (key 2), and to get up after a fall while walking")
+    p.add_argument("--stand-normalize", default=None, help="keyboard: the get-up policy's vec_normalize.pkl")
     args = p.parse_args()
     return run_keyboard(args) if args.keyboard else run(args)
 
