@@ -43,6 +43,20 @@ https://github.com/user-attachments/assets/65034643-6538-4e6e-bd1a-73d1b608c6ee
 
 python dependencies are listed in `requirements.txt`.
 
+## run the simulation
+
+run it from the repository root, with both trained policies (walk and stand):
+
+```bash
+python3 play_robust_policy.py --keyboard \
+  --model runs/warp_omni_ik_bounded_20261214_225706/final_model.zip \
+  --normalize runs/warp_omni_ik_bounded_20261214_225706/vec_normalize.pkl \
+  --stand-model runs/warp_getup_low3_20261212_192707/final_model.zip \
+  --stand-normalize runs/warp_getup_low3_20261212_192707/vec_normalize.pkl
+```
+
+click the window, then: 1 no stand (servos off), 2 stand, 3 walk, 4 walk with the scripted trot alone (no RL); W/S, A/D, Q/E forward/back, sideways, turn; +/- walking speed; F flat or rough ground; Ctrl + right drag moves the robot, Ctrl + left drag turns it; R reset, Esc quit. it runs on the CPU, no GPU needed. all keys and options: [`runs/README.md`](runs/README.md).
+
 ## training
 
 PPO training entry point is `train_robust_gait_ppo.py`. defaults: 2M timesteps, 12 parallel subproc envs, 8 s episodes, gamma 0.995, lr 3e-4, ent_coef 0.005, target_kl safety stop.
