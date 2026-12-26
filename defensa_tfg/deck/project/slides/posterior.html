@@ -1,0 +1,20 @@
+<section id="posterior" class="alt" lang="es">
+<p class="eyebrow">Después del TFG</p>
+<h2 class="title">Las líneas futuras, en marcha</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div class="col" style="width:980px; gap:20px;">
+<p class="txt">Lo hice después de entregar el TFG: no forma parte de lo evaluado.</p>
+<table style="font-size:26px; color:#44524C; width:980px;">
+<tr><th style="width:38%;">Línea futura</th><th style="width:62%;">Lo que hice</th></tr>
+<tr><td>Sim-to-real: llevarlo al mundo real</td><td>Modelo de servomotor realista: torque, fricción e inercia</td></tr>
+<tr><td>Desplazamientos laterales y giros</td><td>Modo omnidireccional: avanzar, ir de costado y girar con el teclado</td></tr>
+<tr><td>Habilidades más avanzadas</td><td>Policy de get-up: el robot se levanta solo después de una caída</td></tr>
+<tr><td>Extra: entrenar más rápido</td><td>Entrenamiento en GPU con miles de environments en paralelo</td></tr>
+</table>
+</div>
+<img src="/_blob/dc3cf6f9fba84d587664ca23853b7aab" alt="El robot caminando sobre terreno irregular en la versión mejorada del proyecto" style="width:620px; height:530px; object-fit:cover; border-radius:20px;">
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[2:00] Antes de terminar, quiero mostrarles brevemente algo que hice después de entregar el TFG; no forma parte de lo evaluado, pero muestra hacia dónde va. Tomé las líneas futuras de la conclusión y avancé en cada una. Pensando en el sim-to-real, modelé los servomotores de forma realista, con su torque, fricción e inercia. Para los movimientos laterales y giros, el robot ahora se maneja con el teclado en las tres direcciones. Como habilidad nueva, entrené una policy de get-up que lo levanta después de una caída. Y para entrenar más rápido, pasé el entrenamiento a GPU con MuJoCo Warp, con miles de environments en paralelo.
+Demo opcional (1 minuto), desde la carpeta del repo mejorado: python3 play_robust_policy.py --keyboard con las policies de caminata y de get-up (comando completo en el README). Tecla 3 para caminar con RL, W/S/A/D/Q/E para moverlo, F para cambiar a terreno irregular, Ctrl + clic derecho para arrastrarlo y soltarlo dado vuelta, y tecla 2 para que se levante solo.</aside>
+</section>

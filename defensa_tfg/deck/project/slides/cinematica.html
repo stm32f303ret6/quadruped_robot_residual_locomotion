@@ -1,0 +1,32 @@
+<section id="cinematica" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">Cinemática de la pata</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div style="position:relative; width:600px; height:560px; flex-shrink:0;">
+<svg aria-label="Esquema de la pata de 5 barras: dos motores separados 21 mm en el cuerpo, cada uno con un brazo de 45 mm y un antebrazo de 60 mm que se unen en el pie" width="600" height="560" viewBox="0 0 600 560" style="position:absolute; left:0; top:0;">
+<rect x="190" y="62" width="220" height="28" rx="8" fill="#C9D3CD"/>
+<line x1="247.5" y1="90" x2="120" y2="275" stroke="#00402F" stroke-width="14" stroke-linecap="round"/>
+<line x1="352.5" y1="90" x2="480" y2="275" stroke="#00402F" stroke-width="14" stroke-linecap="round"/>
+<line x1="120" y1="275" x2="300" y2="515" stroke="#12261F" stroke-width="14" stroke-linecap="round"/>
+<line x1="480" y1="275" x2="300" y2="515" stroke="#12261F" stroke-width="14" stroke-linecap="round"/>
+<circle cx="247.5" cy="90" r="22" fill="#12261F"/>
+<circle cx="352.5" cy="90" r="22" fill="#12261F"/>
+<circle cx="120" cy="275" r="11" fill="#F5F6F1" stroke="#12261F" stroke-width="5"/>
+<circle cx="480" cy="275" r="11" fill="#F5F6F1" stroke="#12261F" stroke-width="5"/>
+<circle cx="300" cy="515" r="16" fill="#C8661A"/>
+</svg>
+<p class="small" style="position:absolute; left:60px; top:10px; margin:0; white-space:nowrap; color:#12261F; font-weight:600;">Motor A</p>
+<p class="small" style="position:absolute; left:420px; top:10px; margin:0; white-space:nowrap; color:#12261F; font-weight:600;">Motor B</p>
+<p class="small" style="position:absolute; left:0px; top:150px; margin:0; white-space:nowrap;">45 mm</p>
+<p class="small" style="position:absolute; left:40px; top:400px; margin:0; white-space:nowrap;">60 mm</p>
+<p class="small" style="position:absolute; left:336px; top:498px; margin:0; white-space:nowrap; color:#A34C08; font-weight:600;">Pie (x, z)</p>
+</div>
+<div class="col" style="width:1000px; gap:24px;">
+<div class="card rise" style="--i:0; padding:28px 36px;"><p class="h3">Cinemática inversa (IK)</p><p class="txt">Dada la posición del pie (x, z), calcula el ángulo de cada motor con la ley de cosenos.</p></div>
+<div class="card rise" style="--i:1; padding:28px 36px;"><p class="h3">Cinemática directa (FK)</p><p class="txt">Dados los ángulos, calcula dónde queda el pie. La usé para verificar la inversa.</p></div>
+<div class="card rise" style="--i:2; padding:28px 36px;"><p class="h3">Tercer motor</p><p class="txt">Inclina la pata hacia el costado. Con las cuatro patas controlo la altura y la inclinación del cuerpo.</p></div>
+</div>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[2:00] Esta es la cinemática de cada pata. Los dos motores están separados 21 milímetros; cada uno mueve un brazo de 45 milímetros, y los dos antebrazos de 60 milímetros se unen en el pie. La cinemática inversa, o IK, resuelve la pregunta que necesita el controlador: si quiero el pie en esta posición, ¿qué ángulo tiene que tener cada motor? La resolví tratando cada lado como un brazo de dos eslabones y aplicando la ley de cosenos. La cinemática directa, o FK, hace lo contrario, de ángulos a posición del pie, y la usé para verificar que la IK daba bien. El tercer motor inclina la pata hacia el costado. Con las cuatro patas coordinadas pude controlar la altura y la inclinación del cuerpo, que fue la primera prueba de que la cinemática funcionaba. Esto corresponde al segundo objetivo.</aside>
+</section>

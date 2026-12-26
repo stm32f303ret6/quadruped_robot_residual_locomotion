@@ -1,0 +1,22 @@
+<section id="demo" lang="es" style="background:#00402F;">
+<p class="eyebrow" style="color:#BFD8CC;">Resultados</p>
+<h2 class="big" style="color:#F5F6F1; margin:0 0 72px 0;">Demo en vivo</h2>
+<div class="row" style="gap:48px;">
+<div class="col rise" style="--i:0; width:808px; gap:12px;">
+<p class="big" style="font-size:60px; color:#F2B47A;">1</p>
+<p class="lead" style="color:#F5F6F1; font-weight:600;">GUI</p>
+<p class="txt" style="color:#BFD8CC;">Login, joystick y el robot caminando comandado por ROS 2.</p>
+</div>
+<div class="col rise" style="--i:1; width:808px; gap:12px;">
+<p class="big" style="font-size:60px; color:#F2B47A;">2</p>
+<p class="lead" style="color:#F5F6F1; font-weight:600;">Baseline vs. híbrido</p>
+<p class="txt" style="color:#BFD8CC;">Cinemático en plano, cinemático en irregular e híbrido en irregular.</p>
+</div>
+</div>
+<div class="foot"><p style="color:#BFD8CC;">Si algo falla, hay un video de respaldo en la notebook.</p><div class="pnum" style="color:#BFD8CC;"></div></div>
+<aside>[3:30] Paso a la notebook. Tener abiertas desde antes, con ROS 2 cargado (source /opt/ros/jazzy/setup.bash), dos terminales en la carpeta de la tesis.
+- Parte 1, GUI (unos 2 minutos): terminal 1, python3 sim.py --terrain rough; terminal 2, python3 gui/gui.py. Entrar con el usuario operator o developer, mostrar la cámara, mover el robot con el joystick hacia adelante y atrás, mostrar el gráfico de posición y el reinicio con el service.
+- Parte 2, baseline vs. híbrido (unos 1,5 minutos): python3 tests/compare_baseline_adaptive.py. Corre los tres casos seguidos, 17 segundos cada uno, y al final muestra el gráfico.
+- Mientras corre, narrar: “acá el baseline en plano… acá el mismo controlador en terreno irregular, fíjense cómo patina… y acá el híbrido, con la policy corrigiendo”.
+- Si algo falla: no intentar arreglarlo en vivo. Decir “tengo un video de respaldo” y reproducirlo.</aside>
+</section>

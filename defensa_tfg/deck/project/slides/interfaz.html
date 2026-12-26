@@ -1,0 +1,29 @@
+<section id="interfaz" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">GUI y ROS 2</h2>
+<img src="/_blob/238998a7230fddc1cf29aca17696a6cb" alt="Interfaz gráfica en PyQt5 con flechas de joystick, cámara del robot y gráfico de la posición del cuerpo" style="position:absolute; left:128px; top:320px; width:800px; height:560px; object-fit:contain; background:#3C3C3C; border-radius:20px;">
+<div style="position:absolute; left:992px; top:320px; width:220px; height:340px; box-sizing:border-box; background:#00402F; border-radius:20px; padding:24px; display:flex; flex-direction:column; justify-content:center;">
+<p class="txt" style="font-weight:600; color:#F5F6F1;">GUI</p>
+<p class="small" style="color:#D9E6DF;">PyQt5</p>
+</div>
+<div style="position:absolute; left:1572px; top:320px; width:220px; height:340px; box-sizing:border-box; background:#FBFBF8; border:2px solid #C9D3CD; border-radius:20px; padding:24px; display:flex; flex-direction:column; justify-content:center;">
+<p class="txt" style="font-weight:600; color:#12261F;">Simulación</p>
+<p class="small">MuJoCo</p>
+</div>
+<x-connector x1="1212" y1="390" x2="1572" y2="390" head="end" style="color:#00402F; border-width:4px;"></x-connector>
+<p class="small" style="position:absolute; left:1236px; top:346px; margin:0; white-space:nowrap; color:#12261F;">movement_command</p>
+<x-connector x1="1572" y1="470" x2="1212" y2="470" head="end" style="color:#56645E; border-width:4px;"></x-connector>
+<p class="small" style="position:absolute; left:1236px; top:426px; margin:0; white-space:nowrap; color:#12261F;">robot_camera</p>
+<x-connector x1="1572" y1="550" x2="1212" y2="550" head="end" style="color:#56645E; border-width:4px;"></x-connector>
+<p class="small" style="position:absolute; left:1236px; top:506px; margin:0; white-space:nowrap; color:#12261F;">body_state</p>
+<x-connector x1="1212" y1="630" x2="1572" y2="630" head="end" style="color:#A34C08; border-width:4px; border-style:dashed;"></x-connector>
+<p class="small" style="position:absolute; left:1236px; top:586px; margin:0; white-space:nowrap; color:#A34C08;">restart_simulation</p>
+<img src="/_blob/a9e3d1494814138e0e17aa80c445383d" alt="Pantalla de login de la interfaz con usuario y contraseña" style="position:absolute; left:992px; top:700px; width:300px; height:212px; object-fit:contain; background:#3C3C3C; border-radius:16px;">
+<div style="position:absolute; left:1324px; top:700px; width:468px; display:flex; flex-direction:column; gap:12px;">
+<p class="txt" style="color:#12261F; font-weight:600;">Login con roles</p>
+<p class="small">Usuarios developer y operator. Control con joystick o con las flechas en pantalla.</p>
+<p class="small">Topics: comando, cámara y estado del cuerpo. Service: reinicio.</p>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[1:30] Para operar el robot hice una GUI en PyQt5. Tiene login con dos usuarios, developer y operator; el developer además ve el estado del cuerpo. Se puede mover el robot con un joystick físico o con las flechas en pantalla, ver la cámara del robot y un gráfico de su posición. La comunicación con la simulación es por ROS 2, igual que sería con un robot real: la GUI publica el comando de movimiento en el topic movement_command; la simulación publica la imagen de la cámara en el topic robot_camera y la posición y orientación del cuerpo en body_state; y hay un service, restart_simulation, para reiniciar. La ventaja de hacerlo así es que, el día que exista el robot físico, la GUI no cambia: solo cambia quién está del otro lado del topic. Si preguntan: por ROS 2 se comanda el gait cinemático; la policy entrenada se evalúa con el script de comparación, que les muestro en la demo.</aside>
+</section>

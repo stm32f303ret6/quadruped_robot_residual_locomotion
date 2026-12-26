@@ -1,0 +1,25 @@
+<section id="entrenamiento" class="alt" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">Entrenamiento con PPO</h2>
+<div class="row" style="gap:80px; align-items:flex-start;">
+<div style="display:grid; grid-template-columns:340px 340px; gap:36px 48px; width:728px;">
+<div class="col rise" style="--i:0;"><p class="big">30 M</p><p class="small">timesteps</p></div>
+<div class="col rise" style="--i:1;"><p class="big">84</p><p class="small">environments en paralelo</p></div>
+<div class="col rise" style="--i:2;"><p class="big">69</p><p class="small">observation space</p></div>
+<div class="col rise" style="--i:3;"><p class="big">16</p><p class="small">action space (12 + 4)</p></div>
+</div>
+<div class="col" style="width:856px; gap:14px;">
+<p class="h3">Reward</p>
+<div class="row" style="gap:20px; align-items:center;"><p class="pill" style="width:120px; text-align:center;">Premia</p><p class="txt">Velocidad hacia adelante</p></div>
+<div class="row" style="gap:20px; align-items:center;"><p class="pill" style="width:120px; text-align:center;">Premia</p><p class="txt">Contact pattern que coincide con la FSM</p></div>
+<div class="row" style="gap:20px; align-items:center;"><p class="pill" style="width:120px; text-align:center; color:#A34C08; background:#F3E3D3;">Castiga</p><p class="txt">Velocidad lateral</p></div>
+<div class="row" style="gap:20px; align-items:center;"><p class="pill" style="width:120px; text-align:center; color:#A34C08; background:#F3E3D3;">Castiga</p><p class="txt">Roll, pitch y yaw del cuerpo</p></div>
+<p class="small" style="margin-top:6px;">El episodio termina si el roll o el pitch superan los 60°.</p>
+</div>
+</div>
+<div class="card tint" style="margin-top:40px; padding:28px 40px;">
+<p class="txt"><b style="color:#12261F;">Lo que aprendí:</b> el action space fue la decisión clave, menos información de sensores rindió mejor, y PPO es muy sensible al reward: cada experimento llevaba al menos 30 minutos.</p>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[2:00] Para entrenar armé un environment en Gymnasium sobre MuJoCo y usé PPO de Stable-Baselines3. La versión final se entrenó durante 30 millones de timesteps, con 84 environments en paralelo, sobre terreno irregular. El observation space tiene 69 valores y el action space 16: los 12 residuals de pie y los 4 ajustes del gait. El reward, la función de recompensa, premia la velocidad hacia adelante y el contact pattern: que cada pie esté en swing o en stance cuando la FSM lo indica. Castiga la velocidad lateral y el roll, pitch y yaw del cuerpo. Si el roll o el pitch pasan de 60 grados, el episodio termina. Lo que más aprendí acá: el action space fue la decisión que más pesó; reducir la información de sensores mejoró el rendimiento, aunque en teoría más datos parecía mejor; y PPO es muy sensible a cómo se arma el reward. Cada experimento llevaba al menos media hora, así que tuve que ser metódico con los cambios. Si preguntan: el documento menciona un observation space de 48 y de 65 dimensiones y 12 acciones porque describe versiones anteriores del environment; la versión final es esta, con los 4 parámetros del gait agregados.</aside>
+</section>

@@ -1,0 +1,49 @@
+<section id="marcha" class="alt" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">Gait: trote diagonal</h2>
+<div class="row" style="gap:64px; align-items:flex-start;">
+<div class="col" style="width:1000px;">
+<div style="position:relative; width:1000px; height:440px;">
+<svg aria-label="Trayectoria del pie en un ciclo de marcha: el swing es una curva de Bézier cúbica que avanza levantando el pie, y el stance es una línea recta sobre el suelo que empuja el cuerpo hacia adelante" width="860" height="440" viewBox="0 0 860 440" style="position:absolute; left:0; top:0;">
+<line x1="40" y1="360" x2="820" y2="360" stroke="#C9D3CD" stroke-width="4"/>
+<polyline points="130,360 130,80 730,80 730,360" fill="none" stroke="#56645E" stroke-width="3" stroke-dasharray="10 10"/>
+<circle cx="130" cy="80" r="9" fill="#56645E"/>
+<circle cx="730" cy="80" r="9" fill="#56645E"/>
+<path d="M130 360 C130 80, 730 80, 730 360" fill="none" stroke="#00402F" stroke-width="12" stroke-linecap="round"/>
+<line x1="730" y1="360" x2="130" y2="360" stroke="#C8661A" stroke-width="12" stroke-linecap="round"/>
+<polygon points="450,150 418,134 418,166" fill="#00402F"/>
+<polygon points="410,360 442,344 442,376" fill="#C8661A"/>
+<circle cx="130" cy="360" r="14" fill="#12261F"/>
+<circle cx="730" cy="360" r="14" fill="#12261F"/>
+<line x1="790" y1="150" x2="790" y2="360" stroke="#56645E" stroke-width="3"/>
+<line x1="776" y1="150" x2="804" y2="150" stroke="#56645E" stroke-width="3"/>
+<line x1="776" y1="360" x2="804" y2="360" stroke="#56645E" stroke-width="3"/>
+<line x1="130" y1="405" x2="730" y2="405" stroke="#56645E" stroke-width="3"/>
+<line x1="130" y1="392" x2="130" y2="418" stroke="#56645E" stroke-width="3"/>
+<line x1="730" y1="392" x2="730" y2="418" stroke="#56645E" stroke-width="3"/>
+</svg>
+<p class="small" style="position:absolute; left:0px; top:30px; margin:0; white-space:nowrap;">Puntos de control</p>
+<p class="small" style="position:absolute; left:290px; top:92px; margin:0; white-space:nowrap; color:#00402F; font-weight:600;">Swing: curva de Bézier cúbica</p>
+<p class="small" style="position:absolute; left:300px; top:300px; margin:0; white-space:nowrap; color:#A34C08; font-weight:600;">Stance: línea recta</p>
+<p class="small" style="position:absolute; left:812px; top:238px; margin:0; white-space:nowrap;">Step height</p>
+<p class="small" style="position:absolute; left:350px; top:408px; margin:0; white-space:nowrap;">Step length</p>
+</div>
+<p class="txt" style="margin:20px 0 12px; color:#12261F; font-weight:600;">Cuatro parámetros definen el gait:</p>
+<div class="row" style="gap:12px; flex-wrap:wrap;">
+<p class="pill">Body height</p><p class="pill">Step length</p><p class="pill">Step height</p><p class="pill">Cycle time</p>
+</div>
+</div>
+<div class="col" style="width:600px;">
+<p class="h3">FSM de dos fases</p>
+<div class="card rise" style="--i:0; padding:28px 36px; margin-top:12px;"><p class="txt" style="font-weight:600; color:#00402F;">Fase 1</p><p class="txt">En swing: delantera izquierda y trasera derecha</p></div>
+<div class="row" style="gap:24px; align-items:center; margin:16px 0 16px 48px;">
+<x-shape kind="arrow-down" style="background:#56645E; width:36px; height:72px;"></x-shape>
+<x-shape kind="arrow-up" style="background:#56645E; width:36px; height:72px;"></x-shape>
+<p class="small">cada medio ciclo</p>
+</div>
+<div class="card rise" style="--i:1; padding:28px 36px;"><p class="txt" style="font-weight:600; color:#00402F;">Fase 2</p><p class="txt">En swing: delantera derecha y trasera izquierda</p></div>
+</div>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[2:00] Con la cinemática resuelta, el siguiente paso fue el gait, es decir, el patrón de marcha. Elegí el trote diagonal, trot en inglés: las patas se mueven de a pares cruzados, la delantera izquierda con la trasera derecha, y después las otras dos. Lo implementé con una FSM de dos fases que cambia cada medio ciclo. Cada pie alterna dos fases. En swing, cuando está en el aire, sigue una curva de Bézier cúbica, que sube y baja de forma suave y sin golpes. En stance, cuando está apoyado, se mueve en línea recta hacia atrás, y eso es lo que empuja el cuerpo hacia adelante. Todo el gait queda definido por cuatro parámetros: body height, la altura del cuerpo; step length, el largo de paso; step height, la altura de paso; y cycle time, la duración del ciclo. Estos cuatro parámetros son importantes porque, como van a ver en la próxima diapositiva, son una de las cosas que la red neuronal aprende a ajustar.</aside>
+</section>

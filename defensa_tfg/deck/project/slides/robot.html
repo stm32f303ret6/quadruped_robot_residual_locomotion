@@ -1,0 +1,20 @@
+<section id="robot" class="alt" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">El robot: diseño propio</h2>
+<div class="row" style="gap:56px; align-items:flex-start;">
+<div class="col" style="width:900px; gap:12px;">
+<img src="/_blob/55935ff05001a37cfa1733155f8345dd" alt="Modelo CAD final del robot cuadrúpedo con servomotores y patas de 5 barras, cargado en MuJoCo" style="width:900px; height:560px; object-fit:cover; border-radius:20px;">
+<p class="small">Modelo final: CAD propio simulado en MuJoCo</p>
+</div>
+<div class="col" style="width:708px; gap:24px;">
+<div class="col" style="gap:10px;">
+<img src="/_blob/fbda4547f398e832f09d87174908f77f" alt="Primer prototipo del robot hecho con figuras primitivas en MuJoCo" style="width:560px; height:294px; object-fit:cover; border-radius:16px;">
+<p class="small">Primer prototipo con figuras primitivas</p>
+</div>
+<div class="col" style="gap:4px;"><p class="txt" style="font-weight:600; color:#12261F;">12 DOF</p><p class="small">3 motores por pata: uno inclina la pata y dos mueven las 5 barras</p></div>
+<div class="col" style="gap:4px;"><p class="txt" style="font-weight:600; color:#12261F;">Patas de 5 barras</p><p class="small">Los motores quedan en el cuerpo y la pata es liviana</p></div>
+</div>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[2:00] Este es el robot. Arriba a la derecha está el primer prototipo, hecho con figuras primitivas, que usé para desarrollar la cinemática sin preocuparme por la mecánica. A la izquierda está el modelo final, que diseñé en OpenSCAD, exporté a STL y cargué en MuJoCo. Tiene 12 DOF, tres motores por pata: uno inclina la pata hacia el costado y los otros dos mueven un mecanismo de cinco barras. Elegí las cinco barras porque los dos motores quedan montados en el cuerpo y la pata queda liviana. La dificultad es que es una cadena cerrada: la pata forma un lazo, y eso no se puede describir como un simple árbol de articulaciones. En MuJoCo lo resolví con equality constraints, restricciones que obligan a los dos brazos a coincidir en el pie. Esto cubre el primer objetivo: tener un modelo de simulación que respete la mecánica real de la pata.</aside>
+</section>

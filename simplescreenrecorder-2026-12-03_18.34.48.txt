@@ -1,0 +1,610 @@
+Transcripción: simplescreenrecorder-2026-12-03_18.34.48.mp4
+Idioma: español · Duración del habla: 00:00:00 – 00:45:58 (el resto del video es silencio)
+Generado automáticamente con Whisper large-v3-turbo; puede contener errores en nombres propios.
+
+[00:00:00 - 00:00:05] Leo, con Mariana, con Marcos mismo y yo, ofrecemos un espacio dentro del Gabinete de Bienestar
+[00:00:05 - 00:00:11] donde ustedes pueden, en el caso que lo requieran, solicitar una instancia de entrevista individual
+[00:00:11 - 00:00:17] que se lleva a cabo por Teams de manera virtual y dura aproximadamente 35-40 minutos.
+[00:00:17 - 00:00:23] ¿Cómo lo pueden hacer? Vienen acá en la nube, en esta nueva versión, donde dice Acompañamiento
+[00:00:23 - 00:00:26] y vienen a donde dice Gabinete de Bienestar.
+[00:00:26 - 00:00:34] hacen clic ahí y aparece nuestro apartado de esta plataforma y fíjense que tienen acá la opción
+[00:00:34 - 00:00:39] bueno de qué se trata el gabinete de bienestar próximos encuentros algunos quizás de ustedes
+[00:00:39 - 00:00:45] entraron a este taller desde acá a otro les habrá llegado por mail y pueden solicitar un turno hacen
+[00:00:45 - 00:00:52] clic aquí y les va a aparecer bueno los profesionales disponibles en este caso supónganse vienen al
+[00:00:52 - 00:01:00] profesional C, que en este caso soy yo, y fíjense que aparece un calendario con los horarios disponibles.
+[00:01:00 - 00:01:06] Se muestran siempre, en este caso muestra los de la semana siguiente, porque ya estamos a jueves, casi viernes.
+[00:01:07 - 00:01:12] Bien, fíjense que tienen los días, eligen el día que quieran y eligen acá el horario disponible,
+[00:01:13 - 00:01:19] por ejemplo, a las 16 horas, comparten con su nombre, les pide algunos datos particulares para que podamos
+[00:01:19 - 00:01:26] ubicarlos y el motivo de la consulta podría ser, por ejemplo, como dijo Marcos, preparación de la
+[00:01:26 - 00:01:35] defensa oral. En este caso, por ahí está bueno porque como es una instancia que necesita mucha
+[00:01:35 - 00:01:41] práctica, mucha preparación, bueno, hoy vamos a ver un poco con qué los podemos ayudar desde acá.
+[00:01:42 - 00:01:48] Por ejemplo, se pueden pedir un encuentro particular para, por ejemplo, revisar la presentación,
+[00:01:48 - 00:01:54] revisar el guión, tratar de controlar el tiempo, ver cómo lo podemos pulir.
+[00:01:54 - 00:01:56] Bueno, hoy también le vamos a dar algunas herramientas,
+[00:01:56 - 00:01:59] pero en el caso de que lo requieran, estamos completamente a disposición.
+[00:02:01 - 00:02:06] Excelente, Jere, clarísimo. Estaba leyendo ahí los comentarios en el chat.
+[00:02:07 - 00:02:12] Bueno, la mayoría está próxima a rendir la defensa en las próximas semanas.
+[00:02:12 - 00:02:15] Tenemos el caso de Diego, que es de Buenos Aires,
+[00:02:15 - 00:02:17] y la rinde mañana la defensa de la carrera de higiene y seguridad.
+[00:02:17 - 00:02:20] así bueno, muchos éxitos Diego para mañana
+[00:02:20 - 00:02:22] y esperamos que te puedas llevar
+[00:02:22 - 00:02:23] alguna recomendación para
+[00:02:23 - 00:02:26] mañana, pero bueno, sobre todo
+[00:02:26 - 00:02:28] confía en el proceso que has hecho
+[00:02:28 - 00:02:29] hasta ahora
+[00:02:29 - 00:02:32] nos comparten que viene el 14 de diciembre
+[00:02:32 - 00:02:34] algunos alumnos que ya tienen mesa asignada
+[00:02:34 - 00:02:36] pero todavía no prepararon
+[00:02:36 - 00:02:38] nada, están en proceso de preparación
+[00:02:38 - 00:02:40] muy probablemente el encuentro de hoy les sirva
+[00:02:40 - 00:02:42] para nutrirse y poder plasmar
+[00:02:42 - 00:02:44] todo el contenido
+[00:02:44 - 00:02:45] en la presentación
+[00:02:45 - 00:02:49] Sí, y todos estamos justo en la...
+[00:02:49 - 00:02:52] Bueno, diciembre es un mes que suele ser bastante concurrido
+[00:02:52 - 00:02:56] en cuanto a la defensa oral y un buen mes para cerrar también el año.
+[00:02:57 - 00:03:00] Dicho esto, Jere Leo, si les parece arrancamos con el encuentro de hoy
+[00:03:00 - 00:03:03] para respetar a todos los que se sumaron a tiempo.
+[00:03:06 - 00:03:07] Dale, perfecto, sí.
+[00:03:11 - 00:03:15] Yo no voy a estar viendo el chat, así que cualquier cosa, Jere Leo, avise.
+[00:03:15 - 00:03:17] Dale.
+[00:03:25 - 00:03:32] Bueno, como les estuvimos comentando, entonces es un encuentro pensado para ustedes que están cursando la instancia de la defensa oral,
+[00:03:32 - 00:03:38] y antes de arrancar y comenzar con el encuentro, felicitarlos a todos por haber llegado a esta instancia,
+[00:03:38 - 00:03:44] y invitarlos que hagan una especie de reflexión, de análisis introspectivo
+[00:03:44 - 00:03:48] de todo el recorrido que cada uno de ustedes ha realizado.
+[00:03:48 - 00:03:51] Sabemos que implica mucho esfuerzo, cursó una carrera universitaria.
+[00:03:52 - 00:03:57] Entendemos que cada uno de ustedes también ha tenido sus metas, sus objetivos,
+[00:03:57 - 00:04:00] su propósito de por qué emprendieron este camino.
+[00:04:01 - 00:04:06] Así que estar en este momento es súper valioso y valorable.
+[00:04:06 - 00:04:15] así que es importante que ustedes lo puedan reconocer, porque eso es como fundamental también para lo que tiene que ver el desempeño de lo que va a ser su presentación,
+[00:04:15 - 00:04:23] y también porque es muy importante en el momento de la vida de una persona, de un alumno, cuando llega hasta este momento.
+[00:04:24 - 00:04:29] Aclararle también que hay información muy valiosa, muy importante en la nube de la universidad,
+[00:04:29 - 00:04:35] información más de carácter académico, administrativo, con respecto a la defensa oral
+[00:04:35 - 00:04:38] y a otras instancias como lo que tiene que ver el seminario final o CAE,
+[00:04:38 - 00:04:42] que la pueden encontrar en la nube, está bien detallada, bien clara,
+[00:04:42 - 00:04:45] así que si surgen algunas inquietudes, más justo lo que estamos comentando,
+[00:04:46 - 00:04:49] de carácter administrativo o académico, busquen ahí la información,
+[00:04:50 - 00:04:52] que seguramente van a poder encontrar la respuesta,
+[00:04:52 - 00:04:56] no obstante, con mis compañeros también vamos a tratar de responder
+[00:04:56 - 00:04:59] si por ahí surgen algún tipo de pregunta más de esta índole,
+[00:05:00 - 00:05:03] pero sobre todo nos vamos a enfocar más en carácter pedagógico o psicológico,
+[00:05:04 - 00:05:07] que es la competencia que tiene el gabinete en la universidad.
+[00:05:08 - 00:05:11] El encuentro de hoy, profesor, el encuentro de hoy y el encuentro de mañana,
+[00:05:11 - 00:05:17] el encuentro de hoy puntualmente vamos a estar hablando un poco sobre la mejor forma de presentar el trabajo
+[00:05:17 - 00:05:21] y sobre todo de cómo darle la forma o el carácter de presentación,
+[00:05:22 - 00:05:25] porque hasta ahora ustedes tienen lo que sería un manuscrito,
+[00:05:25 - 00:05:29] y ese manuscrito hay que darle forma de presentación en diapositiva
+[00:05:29 - 00:05:33] para que ustedes justamente puedan exponer y transmitir lo esencial del trabajo.
+[00:05:33 - 00:05:36] O sea que vamos a enfocarnos puntualmente en eso,
+[00:05:36 - 00:05:40] y sobre todo por ahí en pensamientos y emociones que los van a estar acompañando
+[00:05:40 - 00:05:42] durante el proceso de la defensa oral.
+[00:05:42 - 00:05:48] Entonces preguntarles también, con esta invitación de la introspección a la reflexión,
+[00:05:48 - 00:05:51] cómo se están sintiendo puntualmente en este momento,
+[00:05:51 - 00:05:56] si están nerviosos, si sienten aliviados porque ya sienten que han llegado a esta instancia
+[00:05:56 - 00:06:00] y se van a sacar un peso de encima, o si están justamente con ansiedad
+[00:06:00 - 00:06:04] de cómo va a ser la defensa oral, de cómo va a ser el desempeño,
+[00:06:04 - 00:06:08] hubo incertidumbre también porque uno deja de ser estudiante,
+[00:06:08 - 00:06:11] y de repente puede ser que se incerten en la vida laboral,
+[00:06:11 - 00:06:16] o que la carrera les sirva para también ubicarse distinto a nivel de trabajo,
+[00:06:16 - 00:06:20] en fin, muchas veces el terminar un ciclo nos invita con una incertidumbre
+[00:06:20 - 00:06:26] de que ahora que sigue y tratar de normalizar que son emociones, sensaciones,
+[00:06:26 - 00:06:30] vivencias bastante comunes y bastante frecuentes, o sea que no hay que entrar
+[00:06:30 - 00:06:35] en pánico ni catastrofizar, es parte del proceso.
+[00:06:35 - 00:06:39] Entonces lo más importante es poder atravesar y que estas emociones
+[00:06:39 - 00:06:42] se mantengan lo más estables posible para que no afecten lo que puede ser
+[00:06:42 - 00:06:48] el desempeño o que no empañen o manchen este momento que es importante.
+[00:06:48 - 00:07:03] Siempre le decimos que para la defensa oral es la oportunidad de muchos estudiantes de venir a Córdoba, de conocer el campus, de cerrar un ciclo, así que también las emociones se exacerban en esta instancia.
+[00:07:03 - 00:07:22] Algo que nos comparten muchos los estudiantes tiene que ver con estas dos voces que suelen aparecer a la hora que tenemos las entrevistas, las comunicaciones, es qué pasa si me quedo en blanco en la presentación, o si no sé, no voy a saber poder transmitir lo que estuve haciendo en el trabajo.
+[00:07:22 - 00:07:25] y para brindarles tranquilidad
+[00:07:25 - 00:07:29] es importante que ustedes se conecten con que nadie mejor que ustedes sabe
+[00:07:29 - 00:07:30] de qué se trata el trabajo
+[00:07:30 - 00:07:34] porque ha sido un proceso, un proyecto de cada uno de ustedes
+[00:07:34 - 00:07:36] por lo tanto, a diferencia de otras instancias
+[00:07:36 - 00:07:38] como puede ser el examen FIP
+[00:07:38 - 00:07:42] o cualquier otra evaluación que hayan transitado en la carrera
+[00:07:42 - 00:07:45] acá no es que se van a hacer preguntas
+[00:07:45 - 00:07:48] sobre alguna materia que cursaron hace muchos años
+[00:07:48 - 00:07:51] o las materias puntuales que se rendían en el FIP, por ejemplo
+[00:07:51 - 00:07:54] sino que todo va a estar centrado en ese trabajo que ustedes hicieron,
+[00:07:55 - 00:07:57] y como es una producción propia, como le estamos diciendo,
+[00:07:57 - 00:08:00] nadie mejor que ustedes para poder defender eso.
+[00:08:01 - 00:08:04] Entonces, le vamos a mostrar unos pensamientos bastante habituales,
+[00:08:05 - 00:08:07] y fundamentalmente como que ustedes lo contrasten,
+[00:08:08 - 00:08:11] porque hay evidencia de que ustedes pueden hacer lo opuesto,
+[00:08:11 - 00:08:14] esto de que no voy a saber qué decir, por ejemplo, en ese momento,
+[00:08:15 - 00:08:19] versus lo que le estamos transmitiendo ahora de que conozco mi tema mejor que nadie,
+[00:08:19 - 00:08:25] porque yo estuve haciendo todo el proceso, y aparte es un trabajo que sea como plus y adicional,
+[00:08:26 - 00:08:29] está aprobado porque ya pasó por una instancia de evaluación,
+[00:08:29 - 00:08:31] el comité académico se expidió favorablemente,
+[00:08:32 - 00:08:36] entonces tengo como varios puntos a favor que me pueden dar y brindar cierta tranquilidad.
+[00:08:37 - 00:08:43] Con respecto a las preguntas, que es algo bastante habitual que suele surgir,
+[00:08:43 - 00:08:49] las preguntas van a surgir del interés genuino del tribunal que esté evaluando mi trabajo ese día,
+[00:08:49 - 00:08:55] es decir, puede ser preguntas ampliatorias o preguntas de reflexión,
+[00:08:55 - 00:08:59] pero va a estar centrado en la producción que ustedes estén presentando ese día.
+[00:09:00 - 00:09:04] No es que van a aparecer preguntas de qué, decime el concepto de tal,
+[00:09:04 - 00:09:08] que no tenga nada que ver con lo que ustedes están ese día contando.
+[00:09:08 - 00:09:12] Entonces también tranquilidad que es otro tipo de evaluación en este momento.
+[00:09:13 - 00:09:19] El tiempo, que ustedes sabrán que tienen 35 minutos de presentación,
+[00:09:19 - 00:09:22] Y para algunos alumnos puede ser que eso les parezca un montón de tiempo,
+[00:09:22 - 00:09:24] o que el tiempo sea corto.
+[00:09:24 - 00:09:25] Esto es lo que voy a estar contando,
+[00:09:25 - 00:09:28] les quiere ahora en un ratito lo importante de la práctica
+[00:09:28 - 00:09:30] para poder adecuar el contenido a ese tiempo.
+[00:09:31 - 00:09:32] Entonces lo fundamental es practicar justamente
+[00:09:32 - 00:09:36] para tratar de aprovechar el tiempo lo mejor posible.
+[00:09:37 - 00:09:39] Pero bueno, si uno piensa que se queda corto,
+[00:09:39 - 00:09:42] tiene que pensar que hay mucho conocimiento que tiene para compartir.
+[00:09:42 - 00:09:44] Además, es súper enriquecedor,
+[00:09:45 - 00:09:47] aparte de lo que ustedes van a presentar ese día,
+[00:09:47 - 00:09:50] también todo lo que les pasó a ustedes con respecto al trabajo.
+[00:09:51 - 00:09:54] Muchas veces uno puede estar atravesado por, pienso muchos alumnos por ahí
+[00:09:54 - 00:09:56] que me transmiten el caso de la carrera de abogacía,
+[00:09:57 - 00:10:01] alguna nota fallo o algún caso que le ha sido representativo
+[00:10:01 - 00:10:03] porque lo mejor es de su provincia o de su ciudad.
+[00:10:03 - 00:10:06] Eso tiene un significado para ustedes, también es súper enriquecedor
+[00:10:06 - 00:10:11] que puedan nutrir su presentación con vivencias personales
+[00:10:11 - 00:10:13] o cómo ustedes fueron atravesados por el trabajo.
+[00:10:13 - 00:10:17] Eso lo hace mucho más interesante y sobre todo esto les digo enriquecedor.
+[00:10:17 - 00:10:35] Y este miedo, pensamiento que va a anotar todo lo que no sé, la realidad es que, a ver, uno no tiene por qué saberlo todo, tengo que poder explicar lo que yo sé, lo que yo hice, y me tengo que posicionar y afianzar en ese lugar. Eso es lo fundamental.
+[00:10:35 - 00:11:02] Entonces con esto lo que queremos es brindarle tranquilidad. Entonces repasando un poco esto que le venimos diciendo, nadie sabe mejor de qué se trata el trabajo, ese es un punto, un plus para que ustedes se afiancen en eso, es un trabajo que ya está aprobado, lo voy a defender, no es que voy a rendir de cero, y todo lo que sucede, si tienen algunas preguntas o cualquier, bueno, los chicos por ahí han estado en mesas de evaluación,
+[00:11:02 - 00:11:05] están en mesa de evaluación y ellos le podrán decir,
+[00:11:05 - 00:11:08] correga México o sin duda así, que las preguntas que ustedes hacen
+[00:11:08 - 00:11:10] o se les ocurren, ¿tienen que ver con el trabajo que están haciendo?
+[00:11:11 - 00:11:15] ¿O preguntan sobre algún concepto de una materia que cursaron en segundo año?
+[00:11:16 - 00:11:20] Al cual, sí, nos preguntamos todos, sobre todas las materias.
+[00:11:21 - 00:11:24] No, justamente esto que trae Marcos,
+[00:11:25 - 00:11:27] y acá justo machoca de una pregunta,
+[00:11:28 - 00:11:31] ustedes tienen esos 35 minutos para presentar y por lo general,
+[00:11:31 - 00:11:35] siempre a posteriori de esos 35 minutos uno le hace preguntas,
+[00:11:35 - 00:11:37] que ahí ya los chicos también van a profundizar,
+[00:11:37 - 00:11:41] y las preguntas van relacionadas a esto que trae Marco,
+[00:11:41 - 00:11:44] que nosotros le conocemos a su proceso, ¿no?
+[00:11:44 - 00:11:47] O por qué lo pensaron, cómo lo pensaron,
+[00:11:47 - 00:11:49] y que incluso después, entre algunos tips, digamos que
+[00:11:49 - 00:11:54] ustedes al momento de presentar puedan ir dando cuenta de ese proceso, ¿no?
+[00:11:54 - 00:11:58] Eligieron tal metodología, tal población, lo hicieron de esta manera
+[00:11:58 - 00:12:00] porque consideraron que esto, por esto, por esto, digamos,
+[00:12:00 - 00:12:06] mientras ustedes incluso sean más en su presentación, hagan aclaraciones sobre eso, es muy probable que haya pocas preguntas,
+[00:12:07 - 00:12:16] honesto que también, super, Jere y yo solemos dar en mesas de finales, como profes de evaluadores,
+[00:12:16 - 00:12:24] y siempre lo que rescatamos, que nos ha tocado también no estar juntos, esta cuestión de apropiarse de ese material,
+[00:12:24 - 00:12:32] apropiarse de esa presentación y de eso trabajado, que salgan sus para qué, sus razones, cómo lo van relacionando,
+[00:12:32 - 00:12:37] que incluso hace poco también estuve en una mesa, y justo para dar la casualidad que estuve en los dos,
+[00:12:37 - 00:12:43] tenemos a alguien que por ahí quizás no se apropió tanto y decía tal cual, cómo lo que había trabajado,
+[00:12:43 - 00:12:50] y la cual le tengo pregunta, y otra persona que se apropió un montón y bueno, traía muchos casos, digamos,
+[00:12:50 - 00:12:52] o cómo le interpelaba, ¿no?
+[00:12:52 - 00:12:55] A partir, porque incluso estaba trabajando en algo relacionado
+[00:12:55 - 00:12:56] a la temática de su tesis, ¿no?
+[00:12:56 - 00:12:59] Entonces, sin duda, traía más ejemplos, era más enriquecedor.
+[00:12:59 - 00:13:02] Entonces, que ustedes puedan ir marchando
+[00:13:02 - 00:13:06] y encontrando este equilibrio en donde disfrutan
+[00:13:06 - 00:13:09] y transmiten un conocimiento y comparten con un otro colega,
+[00:13:09 - 00:13:12] porque están a nada ahí, digamos, un trámitecito.
+[00:13:12 - 00:13:15] Entonces, siempre es un punto a favor
+[00:13:15 - 00:13:17] que nosotros les recomendamos que hagan, ¿no?
+[00:13:17 - 00:13:27] Pero bueno, yo de todos modos ahora ya me tengo que ir, así que los dejo con estos expertos y con Jere que también les va a ir hablando de la experiencia como en la mesa de valdador.
+[00:13:29 - 00:13:31] Gracias Leo, nos vemos.
+[00:13:31 - 00:13:32] Gracias Leo.
+[00:13:32 - 00:13:41] bueno, aprovecho
+[00:13:41 - 00:13:42] este impas
+[00:13:42 - 00:13:43] para
+[00:13:43 - 00:13:46] ahora vamos a hablar un poquito
+[00:13:46 - 00:13:48] hay algunas dudas que están preguntando
+[00:13:48 - 00:13:50] cómo armar la presentación, cuántas
+[00:13:50 - 00:13:51] diapositivas tiene que tener, qué color
+[00:13:51 - 00:13:54] tiene que tener la presentación, o sea hay muchas
+[00:13:54 - 00:13:55] dudas muy específicas
+[00:13:55 - 00:13:57] aprovecho este pequeño impas
+[00:13:57 - 00:14:00] para compartirles la asistencia
+[00:14:00 - 00:14:02] es muy importante para nosotros
+[00:14:02 - 00:14:05] incluso lo dejo anclado
+[00:14:05 - 00:14:06] por si alguno después hay más preguntas
+[00:14:06 - 00:14:09] y se pierden a lo largo de la conversación
+[00:14:09 - 00:14:15] nos sirve mucho a nosotros para ver si estos talleres
+[00:14:15 - 00:14:17] les sirven, porque justamente hay una valoración del taller
+[00:14:17 - 00:14:19] y está bueno que si en el caso que a alguno
+[00:14:19 - 00:14:20] no le esté sirviendo, por favor
+[00:14:20 - 00:14:23] nos lo comparta para nosotros poder ir
+[00:14:23 - 00:14:24] puliéndolos y mejorándolos, porque
+[00:14:24 - 00:14:27] al fin y al cabo están armados en base
+[00:14:27 - 00:14:28] a lo que nosotros vamos
+[00:14:28 - 00:14:31] recolectando de las necesidades
+[00:14:31 - 00:14:36] del alumno en las entrevistas individuales y también, por supuesto, en este tipo de feedback.
+[00:14:36 - 00:14:40] Y si les sirve, también nos ayuda un montón saber que vamos bien encaminados.
+[00:14:41 - 00:14:43] Dicho esto, veo algunas preguntas.
+[00:14:43 - 00:14:47] Todas las preguntas, aprovecho para contarles las preguntas de corte administrativo,
+[00:14:47 - 00:14:51] como por ejemplo, ¿cuántos días tardan desde que pido la defensa hasta que me asignan la mesa?
+[00:14:51 - 00:14:52] Esa es la clásica, ¿no?
+[00:14:53 - 00:14:58] Ese tipo de preguntas que puedan llegar a tener, nosotros no contamos con la información
+[00:14:58 - 00:15:01] porque nosotros trabajamos en la parte pedagógica y psicológica de la universidad,
+[00:15:01 - 00:15:03] no en la administrativa.
+[00:15:03 - 00:15:07] Sabemos algunas cosas porque, bueno, también ejercemos como docentes,
+[00:15:08 - 00:15:11] entonces tenemos alguna información, pero no queremos por ahí decirle
+[00:15:11 - 00:15:17] alguna información como certera totalmente porque quizás cambió un proceso ayer, suponete,
+[00:15:18 - 00:15:19] y por ahí no estamos tan actualizados.
+[00:15:19 - 00:15:22] Y por eso les comparte hace un ratito el link de la nube
+[00:15:22 - 00:15:26] donde tienen todo el acceso a la información de lo que tiene que ver con la defensa oral.
+[00:15:27 - 00:15:29] Bien, veo algunas preguntas.
+[00:15:30 - 00:15:32] Ahora vamos a hablar de la presentación, de la estructura.
+[00:15:32 - 00:15:36] También vi alguna pregunta si nosotros vamos a estar en la mesa de la defensa oral, Marcos.
+[00:15:37 - 00:15:40] No creo, porque hay que ver que estudia.
+[00:15:40 - 00:15:46] Nosotros estamos en las de psicología puntualmente, porque es la carrera en la que somos docentes.
+[00:15:46 - 00:15:52] Pero bueno, no podemos estar en la abogacía.
+[00:15:52 - 00:15:53] No sé si sería muy ético tampoco.
+[00:15:53 - 00:16:06] Bien, dicho esto, vamos con algunas tres fases que les recomendamos que tengan muy en cuenta al momento de generar la presentación.
+[00:16:08 - 00:16:11] Y también el guión que ustedes van a tener que perfeccionar.
+[00:16:12 - 00:16:13] Entonces lo que vamos a ver ahí es esto.
+[00:16:13 - 00:16:18] Primero la estructura, cómo vamos a organizar tanto el guión como la presentación.
+[00:16:18 - 00:16:22] Ese apoyo visual, características, que es una de las preguntas que leí por ahí.
+[00:16:22 - 00:16:28] qué características tiene que tener, y cómo podemos practicarlo.
+[00:16:29 - 00:16:33] La idea es que ustedes lleguen el día de la defensa oral con el guión y la presentación súper ensayados.
+[00:16:34 - 00:16:36] Cosa que salga casi de manera automática.
+[00:16:36 - 00:16:40] Porque no es un examen final, como bien dijo Leo y Marcos hace un rato.
+[00:16:41 - 00:16:42] Es una defensa.
+[00:16:42 - 00:16:45] Entonces nos tenemos que enfocar más en estudiarlo como un discurso,
+[00:16:46 - 00:16:49] que como un examen final tradicional.
+[00:16:49 - 00:16:51] Es otro enfoque que hay que darle.
+[00:16:51 - 00:16:52] Eso puede generar mucho alivio también.
+[00:16:54 - 00:16:54] Pasamos.
+[00:16:59 - 00:17:10] Bien, entonces, nuestra recomendación es que ustedes armen lo que tiene que ver con el guión de su defensa oral en el siguiente formato.
+[00:17:10 - 00:17:15] Ustedes seguramente cuando leen su trabajo final tienen una estructura.
+[00:17:15 - 00:17:37] En el caso de, normalmente, los trabajos finales cuentan con una introducción, con una justificación o antecedentes que explican el porqué de ese trabajo con lo que ustedes hicieron, ya sea la aplicación de una metodología, puede ser incluso el análisis de un fallo, se me ocurre, de los que he trabajado últimamente esta semana.
+[00:17:37 - 00:17:46] Y luego las conclusiones, y en el caso que sea necesario las discusiones sobre eso, sobre el trabajo que ustedes están elaborando.
+[00:17:47 - 00:17:56] Bien, entonces la idea es que una vez que ustedes revisan esos apartados de su trabajo final, puedan armarlo al guión de la siguiente manera.
+[00:17:56 - 00:18:03] Teniendo en cuenta una introducción, contando de qué se trata, contando cuáles son los justificantes de este trabajo final, de que este trabajo exista.
+[00:18:03 - 00:18:32] normalmente supongamos que ustedes están eligiendo un trabajo de investigación, bueno, cuáles son los antecedentes de este trabajo de investigación, qué otros investigadores trabajaron e investigaron sobre estos conceptos, y después llegamos al nudo, plantean los objetivos de su trabajo general y específico en el caso que existan, y pasamos al nudo, que es lo que hicieron ustedes,
+[00:18:32 - 00:18:55] Y esto es lo más importante de la defensa oral. Muchas veces uno pierde mucho tiempo en la parte introductoria contando de dónde viene su trabajo, cuáles fueron los autores, incluso en la parte del marco teórico. Uno cree que como uno habla de un concepto teórico, lo tiene que explicar como si estuviese dando un final sobre esa materia o sobre ese concepto.
+[00:18:55 - 00:19:13] Y en realidad ustedes recuerden que los docentes que los están evaluando ya saben eso. Y ustedes no están dando una clase de la materia de ese concepto. Ustedes están hablando sobre su trabajo. Entonces lo más importante es el nudo. ¿Tienen que nombrar marco teórico? Sí, pero muy por arriba.
+[00:19:13 - 00:19:20] como para justamente enmarcar, como lo dice su nombre, y pasan al nudo, que es el desarrollo, que es lo que ustedes hicieron.
+[00:19:21 - 00:19:27] Y al final pasamos al desenlace que son a las conclusiones que ustedes llegaron con su trabajo final.
+[00:19:28 - 00:19:35] Muy importante, a veces cuesta mucho armar este guión, toleren el error, porque es muy probable que para muchos sea su primera defensa oral
+[00:19:35 - 00:19:39] y sea la primera vez que preparar una instancia de esta índole.
+[00:19:39 - 00:19:45] entonces hagan lo fácil si primero elaboren lo que les salga si
+[00:19:45 - 00:19:51] ayudense con inteligencia artificial y ayudense con con vídeos en youtube
+[00:19:51 - 00:19:55] ayudense con el taller este que estamos teniendo hoy traten si quieren hagan
+[00:19:55 - 00:19:58] foto print de pantalla de esto que estamos hablando que discuté se lleven
+[00:19:58 - 00:20:03] las herramientas pero entiendan que no tiene que salir perfecto la primera vez
+[00:20:03 - 00:20:08] sí pero por lo menos tiene que salir en este formato y después empezamos a
+[00:20:08 - 00:20:13] completar ustedes se van a dar cuenta cuando lo empiecen a una vez que lo tengan escrito lo
+[00:20:13 - 00:20:18] empiecen a leer y lo empiecen a decir se van a dar cuenta que información como nadie conoce
+[00:20:18 - 00:20:22] como ustedes el trabajo y ustedes le han puesto cabeza y corazón a este trabajo ustedes se van
+[00:20:22 - 00:20:28] a dar cuenta cuando lo empiecen a repetir al guión la primera vez que le falta y que le sobra y que
+[00:20:28 - 00:20:36] necesitamos pulir si traten de que este guión tenga una duración de entre 20 y 30 minutos la
+[00:20:36 - 00:20:44] defensa oral en total tiene que durar 35 minutos y acá aprovecho también para decirles de antemano
+[00:20:44 - 00:20:50] que no tienes que hablar desde el minuto 1 hasta el minuto 35 si tengan en cuenta que ustedes van
+[00:20:50 - 00:20:57] a llegar se van a preparar va a haber una pequeña charla informal previamente de dónde sos de de qué
+[00:20:57 - 00:21:02] ciudad venís bueno como para armar un clima y después arrancamos con la presentación si esto
+[00:21:02 - 00:21:09] es ya y esto es una técnica para la defensa oral para evitar preguntas después sí bien pasamos marco
+[00:21:11 - 00:21:20] para agregar que si hay retomado algo para agregar es que cuando sin contacto con el
+[00:21:20 - 00:21:23] bien que se genera un encuentro con nosotros también nos puede ayudar a darle forma a este
+[00:21:23 - 00:21:28] guión que le está compartiendo jerez porque cuando empieza como a hablar y contar lo que
+[00:21:28 - 00:21:33] hizo, le empieza a estructurar, así que utilicenlo también como un recurso adicional.
+[00:21:34 - 00:21:41] ¿Y preguntas, Kere? ¿Alguna pregunta que te retomo de si tiene que durar sí o sí 35 minutos, por ejemplo?
+[00:21:44 - 00:21:49] No, no, no necesariamente. O sea, es un tiempo estimado, es un tiempo que a ustedes les va a alcanzar
+[00:21:49 - 00:21:55] para poder defender su trabajo, y no les va a faltar ni tiempo, ni tampoco les va a sobrar.
+[00:21:55 - 00:21:59] es el tiempo justo, pero no necesariamente tienen que ser 35 minutos,
+[00:22:00 - 00:22:02] si o si no es que el profe está con un cronómetro,
+[00:22:02 - 00:22:04] viendo que ustedes hablen y cumplen el tiempo.
+[00:22:06 - 00:22:09] Y ahí justo leí, Gerardo pregunta si pueden entrar familiar y amigos
+[00:22:09 - 00:22:11] a escuchar la defensa oral, normalmente sí.
+[00:22:11 - 00:22:14] Por supuesto, pregúntenle al docente ese día,
+[00:22:14 - 00:22:17] pero en general se puede, no hay ningún problema con eso.
+[00:22:19 - 00:22:22] Bien, importante, la presentación visual.
+[00:22:22 - 00:22:25] vi una pregunta hace un ratito
+[00:22:25 - 00:22:27] de qué color tenía que ser
+[00:22:27 - 00:22:29] si era mejor PowerPoint, Canva, Prezi
+[00:22:29 - 00:22:31] eso es a libre elección
+[00:22:31 - 00:22:33] la idea, y tiene un poco que ver
+[00:22:33 - 00:22:35] con lo que decía Leo, es que ustedes se apropien
+[00:22:35 - 00:22:37] del momento, es el momento
+[00:22:37 - 00:22:39] en que ustedes son los que
+[00:22:39 - 00:22:41] van a hablarle, en este caso
+[00:22:41 - 00:22:43] al tribunal, y en el caso que entre en sus familiares
+[00:22:43 - 00:22:44] es decir, al público
+[00:22:44 - 00:22:47] entonces está bueno que puedan transmitir
+[00:22:47 - 00:22:48] cuestiones
+[00:22:48 - 00:22:51] suyas, expresarlo
+[00:22:51 - 00:22:59] de diferentes maneras, una de ellas es la presentación, esto es libre, nosotros les recomendamos que la presentación
+[00:22:59 - 00:23:09] sea en PowerPoint, Canva, Prezi, yo me acuerdo que hace muchísimos años la mía fue Prezi, pero no sé si se usa Prezi todavía,
+[00:23:11 - 00:23:15] es decir, pueden usar la que ustedes quieran, lo que sí, tratemos de evitar mucho texto.
+[00:23:15 - 00:23:33] ¿Vieron esa famosa frase que está muy trillada? Que menos es más. Bueno, en la presentación aplica justo. Es decir, si ustedes tienen un montón de texto, piensen que ustedes con la presentación tienen que comunicarle a una persona rápidamente las ideas que ustedes están expresando en la oralidad.
+[00:23:33 - 00:23:43] Entonces, si ustedes tienen mucho texto, es confuso para la persona que está en el público, como no armó esa presentación, poder discernir la información rápidamente.
+[00:23:44 - 00:23:49] Entonces tiene que ser asertiva la comunicación. Traten de tener palabras claves e ideas claves.
+[00:23:49 - 00:23:57] Supongamos que tienen que tener un concepto que sí o sí necesitan poner la definición de ese concepto. Bueno, muy cortita, una oración.
+[00:23:57 - 00:24:00] Traten de condensar lo máximo posible
+[00:24:00 - 00:24:01] También
+[00:24:01 - 00:24:03] Porque acuérdense que la presentación
+[00:24:03 - 00:24:05] Es un apoyo para ustedes
+[00:24:05 - 00:24:06] No solamente para el público
+[00:24:06 - 00:24:07] Entonces en algún momento
+[00:24:07 - 00:24:10] Si ustedes mientras van dando el discurso
+[00:24:10 - 00:24:11] Se dan vuelta
+[00:24:11 - 00:24:13] Leen la idea principal
+[00:24:13 - 00:24:14] Y continúan
+[00:24:14 - 00:24:16] Déjense palabras clave
+[00:24:16 - 00:24:18] Usenla como una estrategia a favor
+[00:24:18 - 00:24:20] Para ustedes
+[00:24:20 - 00:24:23] Y para poder ir enganchando el discurso sin perderse
+[00:24:23 - 00:24:25] No es un machete
+[00:24:25 - 00:24:27] Lo pueden usar tranquilamente
+[00:24:27 - 00:24:33] pero si está muy cargada de texto tampoco les va a servir a ustedes para poder encauzar el guión todo el tiempo
+[00:24:33 - 00:24:36] pasamos
+[00:24:36 - 00:24:40] modo speaker exactamente
+[00:24:40 - 00:24:48] y Gerardo pone si podemos hacer un PDF desde el PowerPoint si se puede
+[00:24:48 - 00:24:52] exactamente cualquier duda que tengan la pueden escribir por el chat
+[00:24:52 - 00:24:55] y estamos atentos ahí para responderlas
+[00:24:55 - 00:25:06] Bien, ¿qué va en cada slide? Bueno, como dijimos, poco texto, palabras claves, frases disparadoras, ¿qué quiere decir esto?
+[00:25:07 - 00:25:22] Frases que vayan acompañando el discurso y que en el caso de que ustedes por algún motivo necesiten, vean que se traban en ese momento, lo que sea, lean y que sean frases clave para ustedes para poder continuar con el discurso.
+[00:25:22 - 00:25:40] La idea es que no les pase, porque vamos a ver también en el encuentro que sigue de este ciclo, que la idea es automatizar muchísimo el discurso para que salga de memoria, también por si hay imprevistos, por ejemplo.
+[00:25:40 - 00:25:45] Por ejemplo, me trabo un poco o justo tomo agua, poder retomar.
+[00:25:46 - 00:25:55] Bien, e imágenes de apoyo y en el caso de aquellos que tengan que mostrar números porque hacen trabajo estadístico o porque analizaron muestras, etc.
+[00:25:55 - 00:26:05] Pueden tener imágenes de apoyo, tablas, todo lo que sea necesario para ustedes poder comunicar de manera rápida los datos de su trabajo final.
+[00:26:07 - 00:26:07] ¿Pasamos?
+[00:26:07 - 00:26:16] Hay algunas preguntas que van surgiendo que vamos a tratar de responderlas a todos y también en el encuentro también vamos a recapitular para que no queden dudas.
+[00:26:16 - 00:26:30] Bien, las estoy leyendo justo. ¿Cuántas diapositivas se recomienda? No hay un número esclarecido, lo suficiente para que vos puedas comunicar todos los datos de tu trabajo.
+[00:26:30 - 00:26:45] No hay un número, pero es muy probable que si tu guión tiene 20 minutos, 25 minutos, es muy probable que tu diapositiva tenga entre 10 y 15 páginas, una cosa así.
+[00:26:45 - 00:26:53] ¿Sí? Tengan en cuenta también que si ustedes ponen muchas diapositivas, van a estar todo el tiempo yendo a cambiar la diapositiva.
+[00:26:53 - 00:27:01] Entonces, eso también hace que por ahí la comunicación no verbal, con los gestos, se vea interrumpida un poco.
+[00:27:01 - 00:27:05] Entonces traten de ser lo más estratégico posible con la cantidad.
+[00:27:06 - 00:27:10] Si tienen que tener la presentación armada antes de pedir mesa, no, no hace falta.
+[00:27:10 - 00:27:18] si lo quieren hacer buenísimo, como quien se pone a estudiar antes de inscribirse a un examen, no hay ningún problema.
+[00:27:19 - 00:27:27] Y pueden colocar ratios, pueden poner lo que ustedes crean necesario para comunicar sus datos de su trabajo final.
+[00:27:28 - 00:27:37] Práctica y ensayo. Bien, esto es muy importante, porque seguramente, como muchos quizás han rendido FIP o exámenes finales en algún momento,
+[00:27:37 - 00:27:46] puede pasar que muchos tengan el miedo a trabarse o no poder recuperar la información
+[00:27:46 - 00:27:52] o tener que saber todos los conceptos, quizás hasta de muchas materias de la carrera
+[00:27:52 - 00:27:54] como bien dijo Leo hace un ratito en un ejemplo
+[00:27:54 - 00:27:58] y tenerlos ahí por las dudas al profe si le ocurra preguntar
+[00:27:58 - 00:28:01] bueno, esta es una diferente forma de estudiar
+[00:28:01 - 00:28:03] como dijimos, es más parecido a algún discurso
+[00:28:03 - 00:28:07] entonces la idea es que ustedes tengan un discurso armado, estructurado
+[00:28:07 - 00:28:19] Por ejemplo, sabiendo qué van a decir en cada diapositiva de antemano, cuando armen el discurso, también tengan en cuenta esto, en qué diapositiva dicen cada cosa y lo ensayen.
+[00:28:19 - 00:28:22] Y lo ensayen, y lo ensayen, y lo ensayen, y lo ensayen mucho.
+[00:28:22 - 00:28:33] ¿Por qué? Porque la idea es que ustedes lo tengan automatizado y que también el cerebro se habitúe a esta presentación.
+[00:28:33 - 00:28:53] Entonces, mientras vos más lo vas ensayando y vas simulando la situación real de la defensa oral, es muy probable que cada vez la incertidumbre, el miedo, los nervios, todo eso que ustedes iban contando hoy, vaya bajando de intensidad.
+[00:28:53 - 00:29:06] Entonces la idea es que el día de la defensa oral lo tengan tan ensayado y lo hayan simulado tantas veces en sus casas, con familiares, grabándose, frente al espejo, que ese día la activación emocional no sea tan alta.
+[00:29:06 - 00:29:28] Bueno, esto por ahí me estoy spoileando ya del siguiente taller, pero una vez que vos empezás a hablar y las primeras dos o tres oraciones las decís bien, si el discurso está tan automatizado, el cerebro ya recapitula toda la información y arranca y vamos a poder decirlo de una manera fluida, sin trabarnos y sin perdernos, que es lo más importante.
+[00:29:28 - 00:29:29] Pasamos
+[00:29:29 - 00:29:31] Bien
+[00:29:31 - 00:29:34] Y acá, muy importante
+[00:29:34 - 00:29:36] Y por eso el porqué de esta práctica
+[00:29:36 - 00:29:38] Que insistimos que sea mucha, mucha práctica
+[00:29:38 - 00:29:39] Y mucho ensayo, ¿sí?
+[00:29:41 - 00:29:43] Conocer el tema no es lo mismo que presentarlo
+[00:29:43 - 00:29:45] Ustedes pueden conocer su tesis
+[00:29:45 - 00:29:47] Muy bien
+[00:29:47 - 00:29:48] Y, bueno, de hecho, seguro
+[00:29:48 - 00:29:50] Es muy probable que todos acá la conozcan
+[00:29:50 - 00:29:52] Su tesis muy bien, porque han renegado
+[00:29:52 - 00:29:55] Porque se han puesto contentos
+[00:29:55 - 00:29:56] Con una evolución bien
+[00:29:56 - 00:29:58] porque, bueno, como dijimos, le han puesto corazón y cabeza.
+[00:29:59 - 00:30:01] Pero no es lo mismo conocerlo que presentarlo.
+[00:30:01 - 00:30:05] Si yo hoy les pregunto, bueno, contame de qué se trata su tesis,
+[00:30:05 - 00:30:08] contame todo lo que hiciste, es muy probable que si ustedes lo empiezan a contar,
+[00:30:09 - 00:30:12] se vayan acordando, pero de una manera más intuitiva.
+[00:30:13 - 00:30:17] Y se traben, o por ahí empiecen a divagar, y se vayan por las ramas,
+[00:30:17 - 00:30:20] y eso haga que la presentación no sea fluida,
+[00:30:21 - 00:30:22] y que nos terminemos pasando el tiempo.
+[00:30:22 - 00:30:25] o que nos quedemos muy cortos
+[00:30:25 - 00:30:28] en aquellos que no son por ahí tan verborrágicos
+[00:30:28 - 00:30:30] entonces, la idea es que ustedes
+[00:30:30 - 00:30:31] practiquen la presentación
+[00:30:31 - 00:30:35] que tengan el guión
+[00:30:35 - 00:30:38] que sepan decirlo, que tengan el tiempo tomado
+[00:30:38 - 00:30:39] que lo hayan simulado un montón
+[00:30:39 - 00:30:43] además, si ustedes saben
+[00:30:43 - 00:30:45] presentar su tema
+[00:30:45 - 00:30:47] no les va a pasar esto de que la ansiedad
+[00:30:47 - 00:30:48] no los va a bloquear
+[00:30:48 - 00:30:51] porque la ansiedad cuando aparece
+[00:30:51 - 00:30:58] cuando uno empieza a hablar sin saber bien por dónde ir, o en este caso al no tenerlo muy ensayado,
+[00:30:58 - 00:31:04] yo me puedo poner un poco ansioso, porque de repente tartamudié, y eso hace que yo empiezo a pensar
+[00:31:04 - 00:31:12] que capaz ya no estoy dando bien la defensa, o por ahí nosotros creemos, hay un imaginario por ahí un poco errado
+[00:31:12 - 00:31:17] de que el silencio en un examen o en una defensa oral significa que yo estoy desaprobando esa defensa,
+[00:31:17 - 00:31:36] O sea, como que si tuviese prohibido quedarme callado. Entonces, la idea es evitar ese tipo de disparadores de la ansiedad. Bueno, también por el tiempo, ya lo dije recién. Y además, en el caso de que haya alguna pregunta sorpresiva, que en esto le bajamos tranquilidad, como bien dijimos, las preguntas siempre son al final.
+[00:31:36 - 00:31:39] y son sobre su trabajo final.
+[00:31:39 - 00:31:42] Pero suponete que de repente el profe les pregunta
+[00:31:42 - 00:31:45] ¿Qué aplicación es esa que usaste para la presentación?
+[00:31:45 - 00:31:48] Por simple curiosidad genuina que le surgió en ese momento.
+[00:31:50 - 00:31:52] Bueno, por ahí si yo no tengo el discurso ensayado,
+[00:31:52 - 00:31:54] eso puede hacer que por responderle,
+[00:31:55 - 00:31:58] termino después diciendo ¿Por dónde iba?
+[00:31:59 - 00:32:00] ¿Cómo hago para volver?
+[00:32:00 - 00:32:02] Si ustedes lo tienen bien ensayado,
+[00:32:02 - 00:32:05] es muy probable que si recuerdan lo último que dijeron
+[00:32:05 - 00:32:11] puedan continuar sin ningún problema bien la idea es automatizar básicamente pasamos
+[00:32:14 - 00:32:21] bien algunas técnicas para que lo puedan hacer la vieja frente al espejo sí porque porque ustedes
+[00:32:21 - 00:32:26] pueden observar sus gestos ver los movimientos si usted van acompañando lo que van diciendo
+[00:32:26 - 00:32:31] suponte que ustedes están ensayando lo y de repente se dan cuenta que mientras hablan están
+[00:32:31 - 00:32:39] mirando el suelo, o por ahí están comentando un montón de cosas súper interesantes, pero, qué sé yo,
+[00:32:40 - 00:32:46] en el lenguaje preverbal tienen los brazos cruzados, ¿sí? Hay muchos gestos cotidianos que vamos teniendo
+[00:32:46 - 00:32:52] y por ahí no nos damos cuenta, bueno, que podamos ensayar también, por ejemplo, sostener el contacto visual,
+[00:32:52 - 00:32:56] ¿sí? Que eso es muy importante en este tipo de instancias, que a veces uno puede estar un poquito nervioso,
+[00:32:56 - 00:33:00] entonces lo que hace es mirar un punto fijo, esto pasa mucho en los exámenes finales normales de la...
+[00:33:01 - 00:33:05] de las materias que los alumnos no miran a los profes a los ojos porque están nerviosos.
+[00:33:05 - 00:33:10] Entonces está bueno también ensayar esto de ir integrando a las personas,
+[00:33:10 - 00:33:13] mirar a uno, después mirar a otro.
+[00:33:13 - 00:33:18] Si hay más gente, mirar el resto del aula, en el caso que dejen pasar personas, por supuesto,
+[00:33:18 - 00:33:19] no es que va a haber gente porque sí.
+[00:33:20 - 00:33:21] Bueno, que lo pueden ensayar.
+[00:33:21 - 00:33:24] Otra buena opción es grabándose, por ejemplo.
+[00:33:25 - 00:33:29] Hoy en día la tecnología nos permite grabarnos,
+[00:33:29 - 00:33:34] aunque por ahí nos puede dar un poquito de vergüenza pero está muy bueno grabarse para
+[00:33:34 - 00:33:41] poder ir chequeando y viéndose en tercera persona bueno dónde me trabo porque me trabo si tengo
+[00:33:41 - 00:33:44] alguna muletilla etcétera pasamos marcos
+[00:33:47 - 00:33:51] bien bueno yo sabía que me estaba spoileando cuando le iba diciendo me acordaba que venía
+[00:33:51 - 00:33:57] el de grabación bien porque porque nos permite vernos desde afuera así y con otras personas y
+[00:33:57 - 00:34:02] Y acá es cuando la simulación se vuelve más real todavía.
+[00:34:02 - 00:34:07] ¿Por qué? Porque yo me estoy exponiendo a la opinión de otros, al juicio.
+[00:34:07 - 00:34:10] Es lo más parecido a la defensa oral.
+[00:34:10 - 00:34:14] Está bueno hacerlo con familia, parejas, amigos.
+[00:34:16 - 00:34:19] ¿Cuál es la ventaja de hacerlo con gente por ahí que no estudia mi carrera?
+[00:34:20 - 00:34:26] Bueno, que si ellos logran entender, más allá de que yo hable de conceptos teóricos
+[00:34:26 - 00:34:30] y muestro un montón de datos, a grandes rasgos es muy probable que si entiendan
+[00:34:30 - 00:34:32] es porque mi comunicación está siendo buena.
+[00:34:33 - 00:34:37] Después, mayor dificultad, por ejemplo, podría ser con compañeros
+[00:34:37 - 00:34:40] que están en la misma que yo o con compañeros de la carrera.
+[00:34:40 - 00:34:44] ¿Por qué? Porque ya tienen mayor conocimiento.
+[00:34:44 - 00:34:48] Entonces, por ahí, si tienen algo para opinar o para comentar,
+[00:34:48 - 00:34:51] por supuesto que va a ser un poquito más académico.
+[00:34:51 - 00:35:08] Y en tercera instancia, bueno, ni hablar si tienen algún amigo recibido de la carrera que ustedes están estudiando, mucho mejor, o si tienen un amigo profe, bueno, buenísimo. En el caso de que no sea ese el caso, los invitamos a que usen el gabinete de bienestar.
+[00:35:08 - 00:35:26] Nosotros solemos hacer simulaciones de defensoral con los alumnos, donde ellos entran, charlamos un ratito en qué necesitan ayuda, ponen la presentación y empiezan a comentar el guión y vamos frenando en aquellas cosas que necesitan mejorar, si es que hay alguna, por supuesto.
+[00:35:26 - 00:35:27] bien
+[00:35:27 - 00:35:31] ¿qué tiene de bueno también simular?
+[00:35:31 - 00:35:33] que te pueden hacer preguntas que no esperabas
+[00:35:33 - 00:35:35] podemos desarrollar
+[00:35:35 - 00:35:37] esta competencia de reencauzar
+[00:35:37 - 00:35:39] el discurso y ver que si no
+[00:35:39 - 00:35:41] lo puedo lograr es que quizás necesito más ensayo
+[00:35:41 - 00:35:43] no funciona como una especie
+[00:35:43 - 00:35:44] de retroalimentación
+[00:35:44 - 00:35:47] bueno
+[00:35:47 - 00:35:51] es decir, cuanto más la simulación
+[00:35:51 - 00:35:52] se parezca al tribunal
+[00:35:52 - 00:35:55] menos te va a sorprender el día de la defensa
+[00:35:55 - 00:36:00] La idea es que ustedes se vayan exponiendo poco a poco a la situación que genera incertidumbre.
+[00:36:01 - 00:36:06] Para el día ese no vamos a poder controlar todo, pero sí vamos a poder controlar lo que está a nuestro alcance.
+[00:36:06 - 00:36:07] Y esa es la idea.
+[00:36:08 - 00:36:09] ¿Pasamos?
+[00:36:13 - 00:36:15] Bien, entonces, como para ir cerrando.
+[00:36:17 - 00:36:19] Practicar es perfeccionarse.
+[00:36:19 - 00:36:21] La idea es que sea lo más...
+[00:36:21 - 00:36:41] No sé si perfecto, no sé si hay cosas perfectas, pero sí lo más ideal posible o lo más asertiva posible que nosotros podamos. La idea es que la estructura del guión, la presentación, sean lo mejor posible y esto sí o sí se logra con muchísima práctica, chicos.
+[00:36:41 - 00:36:43] pero tengan en cuenta que
+[00:36:43 - 00:36:45] y esto es para aquellos que vienen de rendir
+[00:36:45 - 00:36:48] EFIP, van a ensayar
+[00:36:48 - 00:36:49] siempre el mismo guión, algo que
+[00:36:49 - 00:36:52] ustedes conocen, no es que tienen que agarrar
+[00:36:52 - 00:36:53] un programa gigante
+[00:36:53 - 00:36:55] y empezar a releer materias de hace mucho tiempo
+[00:36:55 - 00:36:56] entonces
+[00:36:56 - 00:36:59] si están nerviosos, van a estar
+[00:36:59 - 00:37:01] nerviosos, pero acuérdense de eso
+[00:37:01 - 00:37:03] es una instancia totalmente diferente
+[00:37:03 - 00:37:07] bueno, no sé si hay preguntas
+[00:37:07 - 00:37:09] creo que hemos llegado al final del taller
+[00:37:09 - 00:37:10] ahí voy a leer el chat
+[00:37:10 - 00:37:13] Así es, Jere, hay varias preguntas
+[00:37:13 - 00:37:16] así que podemos retomar algunas consultas
+[00:37:16 - 00:37:17] hay varias que tienen puntos en común
+[00:37:17 - 00:37:20] para tratar de brindar un poco más de tranquilidad
+[00:37:20 - 00:37:25] Bueno, ahí veo
+[00:37:25 - 00:37:29] si los profes tienen una
+[00:37:29 - 00:37:31] no, la rúbrica del CAE
+[00:37:31 - 00:37:34] no, es otro, lo que se evalúa acá no es el trabajo ya
+[00:37:34 - 00:37:37] en cuanto a su construcción
+[00:37:37 - 00:37:40] lo que se evalúa es la presentación del trabajo
+[00:37:40 - 00:37:58] Entonces la rúbrica que tienen los profes ese día es totalmente diferente. ¿Por qué? Porque justamente el trabajo ya está aprobado, como le dijo Marcos al comienzo. Entonces no se preocupen por esa cuestión más de contenido del trabajo. Lo que se va a evaluar es justamente cómo lo cuentan, cómo lo defienden.
+[00:37:58 - 00:38:03] si algunos tienen correcciones que le hicieron el último CAE para la defensa,
+[00:38:04 - 00:38:07] no va a haber preguntas sobre,
+[00:38:07 - 00:38:10] a ver, mostrame las correcciones que te dijo el profe en el último CAE,
+[00:38:10 - 00:38:10] no, eso tampoco.
+[00:38:13 - 00:38:16] Ahí veo si no es recomendable poner animaciones en las diapositivas,
+[00:38:17 - 00:38:20] bueno, habría que ver qué animaciones, prohibido no está,
+[00:38:21 - 00:38:23] yo lo que les recomiendo es que no se compliquen,
+[00:38:24 - 00:38:27] por ahí no carguen tanto las diapositivas,
+[00:38:27 - 00:38:36] es decir traten de ser traten de ser lo más directos posible esto no quiere decir que sean
+[00:38:36 - 00:38:42] presentaciones en blanco simplemente los carentes de contenido pero traten de no complicarse tanto
+[00:38:42 - 00:38:49] si no no no no hace falta que sea la presentación más elaborada del mundo para que sea una buena nota
+[00:38:49 - 00:38:51] o una gran presentación.
+[00:38:53 - 00:38:55] Bien, ¿se guardan un mail?
+[00:38:55 - 00:38:56] Bueno, en un pendrive no.
+[00:38:56 - 00:38:58] Voy leyendo preguntas así al azar,
+[00:38:58 - 00:39:00] como si fuese bolillero de preguntas.
+[00:39:00 - 00:39:03] En un pendrive no, las compu de la siglo del campus
+[00:39:03 - 00:39:05] no aceptan pendrive, no tienen ni siquiera la ranura,
+[00:39:05 - 00:39:07] así que tienen que tener en un mail,
+[00:39:07 - 00:39:09] o en WhatsApp web, o en un drive, en la nube.
+[00:39:12 - 00:39:15] Hay algunas preguntas, Jere, que también preguntan
+[00:39:15 - 00:39:17] con respecto al funcionamiento del gabinete,
+[00:39:17 - 00:39:22] que si, en realidad, cuando se entra a la página del gabinete
+[00:39:22 - 00:39:25] pueden solicitar un encuentro con nosotros de esta semana,
+[00:39:25 - 00:39:30] la semana que viene, el gabinete va a estar operando en enero,
+[00:39:30 - 00:39:33] no sabemos, ahí estamos terminando de ver qué pasa,
+[00:39:33 - 00:39:37] pero en febrero sí, así que a partir de febrero con normalidad
+[00:39:37 - 00:39:41] y en enero, bueno, ya tendremos las novedades en las próximas semanas.
+[00:39:42 - 00:39:45] Hay algunas preguntas que tienen que ver con respecto
+[00:39:45 - 00:39:49] que nos comparte, por ejemplo, Andrea, como cierto temor a la presentación del trabajo,
+[00:39:49 - 00:39:52] ya que pasó hace más de un año que lo realizó.
+[00:39:53 - 00:39:55] Bueno, y un poco esto que le estamos transmitiendo en el encuentro de hoy,
+[00:39:56 - 00:39:59] es importante ir practicándolo, podemos generar un encuentro también justamente
+[00:39:59 - 00:40:03] para poner de vuelta, activar esto en lo que estuvieron trabajando,
+[00:40:03 - 00:40:06] seguramente esa información está, porque es un trabajo que uno hizo,
+[00:40:06 - 00:40:11] solamente es como actualizarse y ponerse al día, así que ningún temor,
+[00:40:11 - 00:40:16] que es solamente volver a conectar con eso que hicieron en su momento.
+[00:40:20 - 00:40:21] Así es.
+[00:40:23 - 00:40:25] Estaba justo leyendo algunas preguntas,
+[00:40:26 - 00:40:27] si pueden hablar de su...
+[00:40:28 - 00:40:31] Bueno, ahí leí que, por ejemplo, hay una pregunta que suele suceder mucho
+[00:40:31 - 00:40:34] con alumnos que rinden la tesis después de mucho tiempo de haberla hecho,
+[00:40:34 - 00:40:38] un año o un año y pico, antes de que venza la regularidad, por supuesto.
+[00:40:38 - 00:40:47] que no recuerdan el paso a paso. El paso a paso es el trabajo, los capítulos del trabajo es el paso a paso.
+[00:40:48 - 00:40:54] Recapitúlenlo desde ahí. Y después, bueno, cuestiones emocionales también vamos a ver en el encuentro de mañana.
+[00:40:56 - 00:41:03] Siempre va a estar el miedo que nos vaya mal, pero es muy difícil que la defensa oral se desapruebe.
+[00:41:03 - 00:41:09] Por supuesto que existe esa posibilidad, pero no, no sucede casi nunca, la verdad.
+[00:41:09 - 00:41:16] Ustedes piensan que es una instancia, no es simbólica porque no deja de ser una instancia evaluativa,
+[00:41:16 - 00:41:24] pero es la conclusión de todo un camino que vienen desarrollando y de un trabajo que les llevó mucho tiempo,
+[00:41:24 - 00:41:26] es simplemente comunicar lo que hicieron.
+[00:41:27 - 00:41:32] Entiendo que ustedes hacen muchísimas preguntas por ahí como para tener control sobre la situación,
+[00:41:33 - 00:41:41] Pero confíen en lo que les contamos, también por haber estado desde el rol docente en el tribunal.
+[00:41:42 - 00:41:47] Bueno, nada, van a estar bien, van a estar bien.
+[00:41:48 - 00:41:55] Hay una pregunta también de carácter administrativo, que esa información está en la nube,
+[00:41:55 - 00:41:59] pero la fecha de la defensa
+[00:41:59 - 00:42:01] no la pueden elegir ustedes
+[00:42:01 - 00:42:03] en el momento que solicitan la mesa
+[00:42:03 - 00:42:05] tienen un plazo ahí de más o menos
+[00:42:05 - 00:42:06] entre 10 y 15 días
+[00:42:06 - 00:42:08] van a estar recibiendo ya
+[00:42:08 - 00:42:10] la mesa
+[00:42:10 - 00:42:12] así que bueno
+[00:42:12 - 00:42:15] con respecto al tema de las diapositivas con las slides
+[00:42:15 - 00:42:16] es una sugerencia
+[00:42:16 - 00:42:18] se sugiere a lo mejor entre
+[00:42:18 - 00:42:21] 10, 12, 15 diapositivas
+[00:42:21 - 00:42:23] en cuanto a ustedes no sobrecargar el trabajo
+[00:42:23 - 00:42:24] de diapositivas como le dijo Jerez
+[00:42:24 - 00:42:28] sino van a estar todo el tiempo pasando y con un exceso de información,
+[00:42:28 - 00:42:31] 10, 12 diapositivas que condensen los fundamentales de su trabajo.
+[00:42:32 - 00:42:36] Por ejemplo, está bien, nuestra presentación tiene como 17, 18 diapositivas
+[00:42:36 - 00:42:40] y estuvimos hablando como 45 minutos, por lo tanto, bien,
+[00:42:40 - 00:42:45] pues digo, como adecuarlo para que sea un número donde ustedes se sientan cómodos,
+[00:42:45 - 00:42:46] pero lo importante es no sobrecargar.
+[00:42:46 - 00:42:49] Es decir, si se hicieron 10 diapositivas, 9 diapositivas,
+[00:42:49 - 00:42:52] y ustedes consideran que están los fundamentales de su trabajo,
+[00:42:52 - 00:42:55] no es necesario que pongas más diapositivas para rellenar,
+[00:42:56 - 00:42:58] que era una de las preguntas que vi que estaban haciendo ahí.
+[00:43:03 - 00:43:04] Así es.
+[00:43:05 - 00:43:09] Bueno, veo que sigue habiendo algunas preguntas administrativas de vuelta,
+[00:43:09 - 00:43:13] como les decía, nosotros lo podemos ayudar más en la parte psicológica y pedagógica.
+[00:43:15 - 00:43:16] Bueno.
+[00:43:18 - 00:43:21] Si hay un atril, hay un atril, está la compu en un atril,
+[00:43:21 - 00:43:26] entonces si ustedes están hablando y tienen que ir a cambiar la diapositiva, no les va a ayudar eso para la exposición,
+[00:43:26 - 00:43:36] por eso no pongan tantas, qué sé yo, no pongan 28 diapositivas, es mucho, está bien entre 10, 20, una cosa así.
+[00:43:37 - 00:43:41] Bien, si pueden poner un link desde el PowerPoint, lo pueden poner, eso no hay ningún problema.
+[00:43:43 - 00:43:49] Bueno, después de vuelta hay unas preguntas muy puntuales, los invitamos a que pidan una entrevista si quieren
+[00:43:49 - 00:43:54] y podemos hacer todo esto de manera particular, porque hay dudas muy particulares,
+[00:43:55 - 00:44:04] y por supuesto no queremos dejarlas sin respuesta, pero bueno, tampoco acabamos a poder ser tan personalizada la respuesta, la verdad.
+[00:44:05 - 00:44:07] Así que bueno, no queremos ser injustos con sus preguntas.
+[00:44:11 - 00:44:18] Bueno, Jerez, como les dijimos, los invitamos a que se pongan en contacto con el gabinete, nos conocen,
+[00:44:18 - 00:44:22] y pueden solicitar la entrevista individual para trabajar estas particularidades que mencionó Jerez.
+[00:44:23 - 00:44:25] Mañana vamos a continuar con un segundo encuentro.
+[00:44:25 - 00:44:29] El segundo encuentro mañana va a estar más focalizado en momentos de la defensa.
+[00:44:29 - 00:44:33] Esto de venir a Córdoba, como le dijimos, para muchos la primera vez que vienen al campus,
+[00:44:33 - 00:44:38] algunas recomendaciones o sugerencias, centrar en el momento puntual de la defensa oral,
+[00:44:38 - 00:44:41] es un complemento del encuentro de hoy.
+[00:44:41 - 00:44:45] Estos talleres no se envían, es decir, no están nosotros poder enviarlos,
+[00:44:45 - 00:44:48] por eso los invitamos a que se sumen.
+[00:44:48 - 00:44:53] si es posible, y si no, de vuelta, el recurso de contactarse con la entrevista,
+[00:44:53 - 00:44:56] que es un recurso sumamente valioso y está a disposición de todos ustedes.
+[00:44:57 - 00:45:02] Así que, bueno, de nuestra parte, más que nada agradecerles también por la predisposición,
+[00:45:02 - 00:45:06] por las preguntas súper enriquecedoras, y entre todos nos vamos ayudando para esta instancia,
+[00:45:06 - 00:45:09] y felicitaciones nuevamente por haber llegado a esta instancia,
+[00:45:09 - 00:45:13] que entendemos que es mucho el sacrificio que uno hace para cursar una carrera universitaria,
+[00:45:13 - 00:45:17] así que, bueno, felicitaciones a todos nuevamente por estar acá.
+[00:45:18 - 00:45:24] Muchas gracias por sumarse, nos vemos mañana y mucho éxito al alumno que rendía mañana.
+[00:45:25 - 00:45:27] Sí, esperamos que haberte puesto un poco más tranquilo.
+[00:45:29 - 00:45:34] Entre todos los que estamos acá le transmitimos buena energía para que salga todo más que bien mañana.
+[00:45:34 - 00:45:38] Y si usted suma te lo encuentro mañana y contanos cómo te fue.
+[00:45:38 - 00:45:43] Si tenés ganas, pero no creo que esté pensando en conectarse.
+[00:45:43 - 00:45:44] Sí, andá festejada.
+[00:45:44 - 00:45:50] ya está la hora capaz ya es profesional así que bueno muchos éxitos que anden muy bien
+[00:45:50 - 00:45:58] buen descanso para todos fernando también un gusto ganos

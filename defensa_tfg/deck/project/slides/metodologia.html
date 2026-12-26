@@ -1,0 +1,22 @@
+<section id="metodologia" lang="es">
+<p class="eyebrow">El trabajo</p>
+<h2 class="title">Cómo lo construí</h2>
+<p class="txt" style="margin-bottom:28px;">Scrum adaptado a un proyecto individual: cada etapa terminaba con algo que se podía probar en simulación.</p>
+<div class="row" style="gap:20px; margin-bottom:48px;">
+<div class="card rise" style="--i:0; width:316px; padding:28px;"><p class="h3 green">1</p><p class="txt">Modelo con primitivas y pata de 2 y 3 DOF</p></div>
+<div class="card rise" style="--i:1; width:316px; padding:28px;"><p class="h3 green">2</p><p class="txt">Gait con Bézier y FSM</p></div>
+<div class="card rise" style="--i:2; width:316px; padding:28px;"><p class="h3 green">3</p><p class="txt">Robot propio en CAD, de OpenSCAD a MuJoCo</p></div>
+<div class="card rise" style="--i:3; width:316px; padding:28px;"><p class="h3 green">4</p><p class="txt">Environment de RL y entrenamiento con PPO</p></div>
+<div class="card rise" style="--i:4; width:316px; padding:28px;"><p class="h3 green">5</p><p class="txt">GUI y comunicación con ROS 2</p></div>
+</div>
+<div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:28px 48px;">
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">MuJoCo</p><p class="small">contacto preciso y cadenas cerradas</p></div>
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">Gymnasium</p><p class="small">estándar para environments de RL</p></div>
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">Stable-Baselines3</p><p class="small">PPO probado y reproducible</p></div>
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">ROS 2 Jazzy</p><p class="small">modular, listo para el robot real</p></div>
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">OpenSCAD</p><p class="small">CAD paramétrico escrito en código</p></div>
+<div class="col"><p class="txt" style="font-weight:600; color:#12261F;">PyQt5</p><p class="small">GUI de escritorio con joystick</p></div>
+</div>
+<div class="foot"><p>Control adaptativo de locomoción en un robot cuadrúpedo</p><div class="pnum"></div></div>
+<aside>[1:30] Para organizar el trabajo usé Scrum adaptado a un proyecto individual: cada etapa terminaba con algo que se podía probar en la simulación. Primero armé un modelo con figuras simples, cilindros y cubos, para concentrarme en la cinemática: empecé con una pata de 2 DOF, o sea dos grados de libertad, y después de 3. Segundo, el gait, el patrón de marcha, con curvas de Bézier y una FSM, una máquina de estados finitos. Tercero, diseñé el robot real en CAD y lo pasé a MuJoCo. Cuarto, el environment de RL en Gymnasium y el entrenamiento con PPO. Y quinto, la GUI y la comunicación con ROS 2. Abajo están las herramientas y por qué las elegí: MuJoCo porque simula bien el contacto y soporta cadenas cerradas, que es lo que tienen mis patas; Gymnasium y Stable-Baselines3 porque son el estándar y tienen PPO probado; ROS 2 porque es lo que usaría un robot real; OpenSCAD porque el CAD queda escrito como código y es fácil de modificar; y PyQt5 para la GUI.</aside>
+</section>
